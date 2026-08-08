@@ -4,6 +4,7 @@ PHP := devctl exec -T --service php -- sh -lc # preset:laravel,legacy
 NODE := devctl exec -T --service node -- sh -lc # preset:next,legacy
 
 # >>> preset:next
+QUEUE_SERVICE := queue-node
 DEPS_SCOPES += deps-next
 FE_LINT += next-lint
 FE_FMT += next-fmt
@@ -131,11 +132,33 @@ next-types:
 next-test:
 	$(NODE) 'cd /workspace/apps && npm test'
 
+# .env carries NODE_ENV=development for the dev server; a production build must
+# not inherit it or Next loads the development React into a production bundle.
 next-build:
-	$(NODE) 'cd /workspace/apps && npm run build'
+	$(NODE) 'cd /workspace/apps && NODE_ENV=production npm run build'
 
 next-audit:
 	$(NODE_RUN) 'cd /workspace/apps && npm audit --audit-level=high'
+
+.PHONY: db-generate db-migrate db-seed db-studio db-reset
+db-generate:
+	$(NODE) 'cd /workspace/apps && npm run db:generate'
+
+db-migrate:
+	$(NODE) 'cd /workspace/apps && npm run db:migrate'
+
+db-seed:
+	$(NODE) 'cd /workspace/apps && npm run db:seed'
+
+db-studio:
+	$(NODE) 'cd /workspace/apps && npm run db:studio'
+
+db-reset:
+	$(NODE) 'cd /workspace/apps && npm run db:reset'
+
+.PHONY: e2e
+e2e:
+	$(COMPOSE) --profile e2e run --rm e2e
 # <<< preset
 
 # >>> preset:legacy

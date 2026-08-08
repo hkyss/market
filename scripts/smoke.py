@@ -17,7 +17,6 @@ REQUIRED_ENV = {
     "DB_HOST",
     "DB_PASSWORD",
     "DB_PORT",
-    "DB_ROOT_PASSWORD",
     "DB_USERNAME",
     "MAIL_HOST",
     "MAIL_PORT",
@@ -26,11 +25,20 @@ REQUIRED_ENV = {
     "PORT_HTTP",
     "PORT_MAIL",
     "PORT_REDIS",
+    "PORT_S3",
+    "PORT_S3_CONSOLE",
     "PROJECT_NAME",
     "REDIS_HOST",
     "REDIS_PORT",
+    "S3_ACCESS_KEY",
+    "S3_BUCKET",
+    "S3_ENDPOINT",
+    "S3_REGION",
+    "S3_SECRET_KEY",
     "VITE_API_BASE_URL",
 }
+
+MANAGED_EXTRA_PORTS = ["PORT_DB", "PORT_REDIS", "PORT_MAIL", "PORT_S3", "PORT_S3_CONSOLE"]
 
 
 def fail(message: str) -> None:
@@ -76,8 +84,8 @@ def assert_devctl_profile() -> None:
             fail(f".devctl.json field {key!r} must be {value!r}")
 
     extra_ports = profile.get("extra_port_envs")
-    if extra_ports != ["PORT_DB", "PORT_REDIS", "PORT_MAIL"]:
-        fail(".devctl.json extra_port_envs must be ['PORT_DB', 'PORT_REDIS', 'PORT_MAIL']")
+    if extra_ports != MANAGED_EXTRA_PORTS:
+        fail(f".devctl.json extra_port_envs must be {MANAGED_EXTRA_PORTS}")
 
     managed_ports = [profile["http_port_env"], *extra_ports]  # type: ignore[index]
     if len(managed_ports) != len(set(managed_ports)):
@@ -141,7 +149,7 @@ def assert_no_legacy_old_name() -> None:
 
 def assert_compose_uses_loopback_ports() -> None:
     compose = (ROOT / ".docker/compose.yml").read_text(encoding="utf-8")
-    for port_name in ("PORT_HTTP", "PORT_DB", "PORT_REDIS", "PORT_MAIL"):
+    for port_name in ("PORT_HTTP", *MANAGED_EXTRA_PORTS):
         pattern = rf"127\.0\.0\.1:\$\{{{re.escape(port_name)}\}}:"
         if not re.search(pattern, compose):
             fail(f".docker/compose.yml must publish {port_name} on 127.0.0.1")

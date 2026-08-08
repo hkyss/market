@@ -39,9 +39,18 @@ NGINX
 # >>> preset:next
 write_next_config() {
   cat > /etc/nginx/conf.d/default.conf <<'NGINX'
+# Only request an upgrade when the client asked for one; a constant
+# "Connection: upgrade" breaks keep-alive on ordinary HTTP requests.
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
 server {
     listen 80;
     server_name _;
+
+    client_max_body_size 64m;
 
     location = /health {
         proxy_pass http://node:3000/api/health;
@@ -54,7 +63,7 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
+        proxy_set_header Connection $connection_upgrade;
         proxy_pass http://node:3000;
     }
 }

@@ -5,9 +5,10 @@ RUN apk add --no-cache \
     curl \
     git \
     icu-dev \
+    libpq-dev \
     libzip-dev \
     unzip \
-  && docker-php-ext-install intl pdo_mysql zip
+  && docker-php-ext-install intl pdo_pgsql zip
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY .docker/php/start-queue-preset /usr/local/bin/start-queue-preset

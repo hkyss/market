@@ -1,4 +1,37 @@
-name: ${PROJECT_NAME:-project_skeleton}
+name: ${PROJECT_NAME:-devctl_market}
+
+# Project-specific variables reach the app services through .env itself; the
+# explicit block below only pins what the Compose service graph guarantees.
+x-app-env-file: &app-env-file
+  - path: ../.env
+    required: false
+
+x-app-env: &app-env
+  APP_ENV: ${APP_ENV:-local}
+  APP_DEBUG: ${APP_DEBUG:-true}
+  APP_KEY: ${APP_KEY:-}
+  APP_PRESET: ${APP_PRESET:-none}
+  DB_CONNECTION: ${DB_CONNECTION:-pgsql}
+  DB_HOST: ${DB_HOST:-postgres}
+  DB_PORT: ${DB_PORT:-5432}
+  DB_DATABASE: ${DB_DATABASE:-app}
+  DB_USERNAME: ${DB_USERNAME:-app}
+  DB_PASSWORD: ${DB_PASSWORD:-app}
+  REDIS_HOST: ${REDIS_HOST:-redis}
+  REDIS_PORT: ${REDIS_PORT:-6379}
+  MAIL_HOST: ${MAIL_HOST:-mailpit}
+  MAIL_PORT: ${MAIL_PORT:-1025}
+  S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
+  S3_REGION: ${S3_REGION:-us-east-1}
+  S3_BUCKET: ${S3_BUCKET:-media}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+
+x-datastore-deps: &datastore-deps
+  postgres:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
 
 services:
   gateway:
@@ -21,50 +54,83 @@ services:
 
   php:
     profiles: ["laravel", "legacy"]
+    env_file: *app-env-file
     build:
       context: ..
       dockerfile: .docker/php/Dockerfile
-    depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+    depends_on: *datastore-deps
     working_dir: /workspace/apps
-    environment:
-      APP_ENV: ${APP_ENV:-local}
-      APP_DEBUG: ${APP_DEBUG:-true}
-      APP_KEY: ${APP_KEY:-}
-      APP_PRESET: ${APP_PRESET:-none}
-      DB_CONNECTION: ${DB_CONNECTION:-mysql}
-      DB_HOST: ${DB_HOST:-mysql}
-      DB_PORT: ${DB_PORT:-3306}
-      DB_DATABASE: ${DB_DATABASE:-app}
-      DB_USERNAME: ${DB_USERNAME:-app}
-      DB_PASSWORD: ${DB_PASSWORD:-app}
-      REDIS_HOST: ${REDIS_HOST:-redis}
-      REDIS_PORT: ${REDIS_PORT:-6379}
-      MAIL_HOST: ${MAIL_HOST:-mailpit}
-      MAIL_PORT: ${MAIL_PORT:-1025}
+    environment: *app-env
     volumes:
       - ../apps:/workspace/apps
       - composer-cache:/tmp/composer-cache
 
   node:
     profiles: ["next", "legacy"]
+    env_file: *app-env-file
     build:
       context: ..
       dockerfile: .docker/node/Dockerfile
     working_dir: /workspace/apps
     command: ["sh", "/usr/local/bin/start-node-preset"]
     environment:
-      APP_PRESET: ${APP_PRESET:-none}
+      <<: *app-env
       NODE_ENV: ${NODE_ENV:-development}
       VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost}
     volumes:
       - ../apps:/workspace/apps
       - node-cache:/workspace/.cache
 
+  queue:
+    profiles: ["workers"]
+    env_file: *app-env-file
+    build:
+      context: ..
+      dockerfile: .docker/php/Dockerfile
+    depends_on: *datastore-deps
+    working_dir: /workspace/apps
+    command: ["sh", "/usr/local/bin/start-queue-preset"]
+    environment: *app-env
+    volumes:
+      - ../apps:/workspace/apps
+      - composer-cache:/tmp/composer-cache
+
+  queue-node:
+    profiles: ["workers"]
+    env_file: *app-env-file
+    build:
+      context: ..
+      dockerfile: .docker/node/Dockerfile
+    depends_on: *datastore-deps
+    working_dir: /workspace/apps
+    command: ["sh", "/usr/local/bin/start-queue-node-preset"]
+    environment:
+      <<: *app-env
+      NODE_ENV: ${NODE_ENV:-development}
+    volumes:
+      - ../apps:/workspace/apps
+      - node-cache:/workspace/.cache
+
+  # Playwright publishes no Alpine build, so browser tests run on their own
+  # supported image instead of bloating the Node dev image.
+  e2e:
+    profiles: ["e2e"]
+    image: mcr.microsoft.com/playwright:v1.62.1-noble
+    env_file: *app-env-file
+    working_dir: /workspace/apps
+    environment:
+      <<: *app-env
+      CI: "1"
+      E2E_BASE_URL: ${E2E_BASE_URL:-http://gateway}
+    command: ["sh", "-lc", "npx playwright test"]
+    volumes:
+      - ../apps:/workspace/apps
+    depends_on:
+      gateway:
+        condition: service_started
+
   tools:
+    profiles: ["tools"]
     build:
       context: ..
       dockerfile: .docker/tools/Dockerfile
@@ -73,45 +139,23 @@ services:
     volumes:
       - ../:/workspace
 
-  queue:
-    profiles: ["workers"]
-    build:
-      context: ..
-      dockerfile: .docker/php/Dockerfile
-    depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    working_dir: /workspace/apps
-    command: ["sh", "/usr/local/bin/start-queue-preset"]
+  postgres:
+    image: postgres:17-alpine
+    # Parallel workers exchange rows through /dev/shm, and Docker's 64M default
+    # is not enough once a catalog query scans a real number of products: the
+    # query fails with "could not resize shared memory segment".
+    shm_size: 1gb
     environment:
-      APP_ENV: ${APP_ENV:-local}
-      APP_PRESET: ${APP_PRESET:-none}
-      DB_HOST: ${DB_HOST:-mysql}
-      DB_PORT: ${DB_PORT:-3306}
-      DB_DATABASE: ${DB_DATABASE:-app}
-      DB_USERNAME: ${DB_USERNAME:-app}
-      DB_PASSWORD: ${DB_PASSWORD:-app}
-      REDIS_HOST: ${REDIS_HOST:-redis}
-      REDIS_PORT: ${REDIS_PORT:-6379}
-    volumes:
-      - ../apps:/workspace/apps
-      - composer-cache:/tmp/composer-cache
-
-  mysql:
-    image: mysql:9.7
-    environment:
-      MYSQL_DATABASE: ${DB_DATABASE:-app}
-      MYSQL_USER: ${DB_USERNAME:-app}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-app}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      POSTGRES_DB: ${DB_DATABASE:-app}
+      POSTGRES_USER: ${DB_USERNAME:-app}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-app}
     ports:
-      - "127.0.0.1:${PORT_DB}:3306"
+      - "127.0.0.1:${PORT_DB}:5432"
     volumes:
-      - mysql-data:/var/lib/mysql
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DB_ROOT_PASSWORD:-root}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-app} -d ${DB_DATABASE:-app}"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -128,13 +172,36 @@ services:
       timeout: 3s
       retries: 10
 
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
+    ports:
+      - "127.0.0.1:${PORT_S3}:9000"
+      - "127.0.0.1:${PORT_S3_CONSOLE}:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   mailpit:
     image: axllent/mailpit:v1.30
     ports:
       - "127.0.0.1:${PORT_MAIL}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 volumes:
   composer-cache:
   node-cache:
-  mysql-data:
+  postgres-data:
   redis-data:
+  minio-data:

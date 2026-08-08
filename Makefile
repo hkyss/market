@@ -4,9 +4,16 @@ COMPOSE_FILE := .docker/compose.yml
 COMPOSE := docker compose --env-file .env -f $(COMPOSE_FILE)
 COMPOSE_CI := docker compose --env-file .env.example -f $(COMPOSE_FILE)
 
-TOOLS := TOOLS_UID=$$(id -u) TOOLS_GID=$$(id -g) $(COMPOSE_CI) run --rm tools sh -lc
+TOOLS := TOOLS_UID=$$(id -u) TOOLS_GID=$$(id -g) $(COMPOSE_CI) --profile tools run --rm tools sh -lc
+
+QUEUE_SERVICE ?= queue
 
 -include .make/active.mk
+
+# .make/ is gitignored, so a fresh clone of an initialized project has no
+# active.mk; rebuild it from .versions/current.json without touching apps/.
+.make/active.mk:
+	@$(TOOLS) 'python scripts/install-preset.py --makefile-only'
 
 .DEFAULT_GOAL := help
 
@@ -21,7 +28,6 @@ help:
 	@printf '  %-24s %s\n' 'devctl exec --service php -- sh' 'Shell into a service container'
 	@printf '  %-24s %s\n' 'devctl open' 'Open the project URL'
 	@printf '\n%s\n' 'Project commands:'
-	@printf '  %-24s %s\n' 'devctl make skeleton.init name=<n> preset=<p>' 'Turn the skeleton into a project' # preset:template
 	@printf '  %-24s %s\n' 'devctl make skeleton.preset use=<p>' 'Install or switch the active app preset'
 	@printf '  %-24s %s\n' 'devctl make skeleton.info' 'Show current project name, active preset, and skeleton version'
 	@printf '  %-24s %s\n' 'devctl make skeleton.presets' 'List available presets'
@@ -31,7 +37,7 @@ help:
 	@printf '  %-24s %s\n' 'devctl make skeleton.smoke' 'Validate devctl, env, and Compose contracts'
 	@printf '  %-24s %s\n' 'devctl make skeleton.update to=<tag>' 'Pull skeleton improvements into this project'
 	@printf '  %-24s %s\n' 'devctl make audit' 'Run security audits where configured'
-	@printf '  %-24s %s\n' 'make queue' 'Run the opt-in queue worker profile (laravel/legacy presets)'
+	@printf '  %-24s %s\n' 'make queue' 'Run the opt-in queue worker for the active preset'
 	@printf '  %-24s %s\n' 'make reset' 'Stop the stack and remove dependency artifacts'
 	@printf '\n%s\n' 'Scopes (available once a preset is installed):'
 	@printf '  %-24s %s\n' 'make fe' 'Run all frontend checks'
@@ -41,12 +47,6 @@ help:
 	@printf '  %-24s %s\n' 'make laravel' 'Run all Laravel-style PHP checks'
 	@printf '  %-24s %s\n' 'make legacy' 'Run all legacy PHP checks'
 
-# >>> preset:template
-.PHONY: skeleton.init
-skeleton.init:
-	$(TOOLS) 'python scripts/init-project.py $(name) $(if $(preset),--preset $(preset),)'
-	$(COMPOSE_CI) config >/dev/null
-# <<< preset
 
 .PHONY: skeleton.preset
 skeleton.preset:
@@ -60,7 +60,7 @@ setup: env deps
 deps: $(DEPS_SCOPES)
 
 queue: env
-	$(COMPOSE) --profile workers up queue
+	$(COMPOSE) --profile workers up $(QUEUE_SERVICE)
 
 verify: env skeleton.smoke lint fmt-check types test
 

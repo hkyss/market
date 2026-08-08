@@ -8,6 +8,7 @@ Thumbs.db
 .cursor/
 .claude/
 docs/superpowers/
+docs/plan/
 
 .make/
 
@@ -40,6 +41,7 @@ node_modules/
 !.yarn/versions/
 
 .next/
+.next-build/
 out/
 
 dist/
@@ -68,7 +70,7 @@ playwright-report/
 docker-data/
 *.pid
 
-*.sql
+dumps/
 *.sql.gz
 *.dump
 *.bak
