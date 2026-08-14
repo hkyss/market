@@ -1,6 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
-import { AppError, asTimestamp, db, systemClock, type Clock } from "@/modules/shared";
+import {
+  AppError,
+  asTimestamp,
+  db,
+  outbox,
+  systemClock,
+  type Clock,
+  type IntegrationEvent
+} from "@/modules/shared";
 import { markConverted, priceCart, type CartRecord } from "@/modules/cart";
 import { recordPromoCodeRedemption } from "@/modules/promotion";
 import { configuredShippingProvider } from "@/modules/shipping";
@@ -71,15 +79,30 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlacedOrder> {
   const number = orderNumber(now);
 
   const orderId = await db().transaction(async (tx) => {
+    const events: IntegrationEvent[] = [];
+
     for (const line of priced.lines) {
-      const claimed = await tx.execute<{ id: string }>(sql`
+      const claimed = await tx.execute<{
+        id: string;
+        product_id: string;
+        stock_quantity: number;
+      }>(sql`
         UPDATE variant SET stock_quantity = stock_quantity - ${line.quantity}
         WHERE id = ${line.variantId}::uuid AND stock_quantity >= ${line.quantity}
-        RETURNING id
+        RETURNING id, product_id, stock_quantity
       `);
-      if (claimed.length === 0) {
+      const row = claimed[0];
+      if (!row) {
         throw AppError.outOfStock(line.variantId, line.stockQuantity);
       }
+      events.push({
+        name: "stock.changed",
+        payload: {
+          variantId: row.id,
+          productId: row.product_id,
+          available: Number(row.stock_quantity)
+        }
+      });
     }
 
     const created = await tx.execute<{ id: string }>(sql`
@@ -133,12 +156,17 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlacedOrder> {
       `);
     }
 
-    await tx.execute(sql`
-      INSERT INTO outbox_message (name, payload, occurred_at)
-      VALUES ('order.placed',
-              ${JSON.stringify({ orderId: id, number, customerId: input.customerId })}::jsonb,
-              ${asTimestamp(now)})
-    `);
+    events.push({
+      name: "order.placed",
+      payload: {
+        orderId: id,
+        number,
+        customerId: input.customerId,
+        totalMinor: basket.total.amountMinor,
+        currency: basket.currency
+      }
+    });
+    await outbox(tx).append(events, now);
 
     return id;
   });

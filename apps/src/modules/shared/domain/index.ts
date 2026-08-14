@@ -7,6 +7,15 @@ export type { Clock } from "./clock";
 export { asTimestamp, fixedClock, systemClock, toDate } from "./clock";
 export type { DomainEvent, EventHandler, EventPublisher, EventRegistry } from "./events";
 export { createEventRegistry, domainEvent } from "./events";
+export type { IntegrationEvent, IntegrationEventName } from "./integration-events";
+export {
+  ADMIN_CHANNEL,
+  cartChannel,
+  channelsFor,
+  conversationChannel,
+  orderChannel,
+  variantChannel
+} from "./integration-events";
 export type { Locale, LocaleCode } from "./locale";
 export { FALLBACK_LOCALE, localePathPrefix, pickTranslation } from "./locale";
 export type { CurrencyCode, Money } from "./money";

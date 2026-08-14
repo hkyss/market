@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+preset="${APP_PRESET:-none}"
+
+case "$preset" in
+# >>> preset:next
+  next)
+    cd /workspace/apps
+    if [ ! -d node_modules ]; then
+      npm ci
+    fi
+    exec npm run realtime
+    ;;
+# <<< preset
+  *)
+    echo "No realtime gateway is configured for preset '${preset}'."
+    exec tail -f /dev/null
+    ;;
+esac

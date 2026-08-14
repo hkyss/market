@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
-import { db } from "@/modules/shared";
+import { db, outbox, systemClock } from "@/modules/shared";
 import { currentCustomer } from "@/modules/identity";
 
 const schema = z.object({
@@ -41,15 +41,25 @@ export async function submitReviewAction(formData: FormData): Promise<ReviewResu
     };
   }
 
-  const inserted = await db().execute<{ id: string }>(sql`
-    INSERT INTO review (product_id, customer_id, rating, title, body, status)
-    VALUES (${parsed.data.productId}::uuid, ${customer.id}::uuid, ${parsed.data.rating},
-            ${parsed.data.title ?? null}, ${parsed.data.body}, 'pending')
-    ON CONFLICT (product_id, customer_id) DO NOTHING
-    RETURNING id
-  `);
+  const reviewId = await db().transaction(async (tx) => {
+    const inserted = await tx.execute<{ id: string }>(sql`
+      INSERT INTO review (product_id, customer_id, rating, title, body, status)
+      VALUES (${parsed.data.productId}::uuid, ${customer.id}::uuid, ${parsed.data.rating},
+              ${parsed.data.title ?? null}, ${parsed.data.body}, 'pending')
+      ON CONFLICT (product_id, customer_id) DO NOTHING
+      RETURNING id
+    `);
+    const id = inserted[0]?.id;
+    if (!id) return undefined;
 
-  if (inserted.length === 0) return { ok: false, reason: "duplicate" };
+    await outbox(tx).append(
+      [{ name: "review.submitted", payload: { reviewId: id, productId: parsed.data.productId } }],
+      systemClock.now()
+    );
+    return id;
+  });
+
+  if (!reviewId) return { ok: false, reason: "duplicate" };
 
   revalidatePath("/admin/reviews");
   return { ok: true };

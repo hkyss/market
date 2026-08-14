@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
-import { db, toDate } from "@/modules/shared";
+import { db, outbox, systemClock, toDate } from "@/modules/shared";
 
 export type FormType = "contact" | "callback" | "product_question" | "back_in_stock" | "trade_in";
 
@@ -63,12 +63,21 @@ export async function recordSubmission<T extends FormType>(
   context: { locale: string; pageUrl?: string }
 ): Promise<void> {
   const data = payload as Record<string, unknown>;
-  await db().execute(sql`
-    INSERT INTO form_submission (type, payload, email, phone, locale, page_url)
-    VALUES (${type}::form_type, ${JSON.stringify(payload)}::jsonb,
-            ${(data.email as string) ?? null}, ${(data.phone as string) ?? null},
-            ${context.locale}, ${context.pageUrl ?? null})
-  `);
+  await db().transaction(async (tx) => {
+    const rows = await tx.execute<{ id: string }>(sql`
+      INSERT INTO form_submission (type, payload, email, phone, locale, page_url)
+      VALUES (${type}::form_type, ${JSON.stringify(payload)}::jsonb,
+              ${(data.email as string) ?? null}, ${(data.phone as string) ?? null},
+              ${context.locale}, ${context.pageUrl ?? null})
+      RETURNING id
+    `);
+    const id = rows[0]?.id;
+    if (!id) return;
+    await outbox(tx).append(
+      [{ name: "submission.received", payload: { submissionId: id, type } }],
+      systemClock.now()
+    );
+  });
 }
 
 export async function listSubmissions(
@@ -109,5 +118,6 @@ export async function setSubmissionStatus(
 }
 export type { FormResult } from "./application/actions";
 export { submitFormAction } from "./application/actions";
+export { notifyBackInStock } from "./application/back-in-stock";
 export { HONEYPOT_FIELD } from "./domain/honeypot";
 export { setSubmissionStatusAction } from "./application/moderation-actions";

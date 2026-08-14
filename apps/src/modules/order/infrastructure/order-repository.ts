@@ -4,12 +4,14 @@ import {
   db,
   money,
   offsetOf,
+  outbox,
   page,
+  systemClock,
   toDate,
   type Page,
   type PageRequest
 } from "@/modules/shared";
-import type { Money } from "@/modules/shared";
+import type { IntegrationEvent, Money } from "@/modules/shared";
 import {
   canTransition,
   shouldRestock,
@@ -227,11 +229,12 @@ export async function changeOrderStatus(
   await db().transaction(async (tx) => {
     const rows = await tx.execute<{
       status: OrderStatus;
+      payment_status: PaymentStatus;
       points_earned: number;
       customer_id: string;
       number: string;
     }>(sql`
-      SELECT status, points_earned, customer_id, number FROM "order"
+      SELECT status, payment_status, points_earned, customer_id, number FROM "order"
       WHERE id = ${orderId}::uuid FOR UPDATE
     `);
     const current = rows[0];
@@ -250,12 +253,40 @@ export async function changeOrderStatus(
               ${note ?? null}, ${changedBy})
     `);
 
+    const events: IntegrationEvent[] = [
+      {
+        name: "order.state_changed",
+        payload: {
+          orderId,
+          number: current.number,
+          customerId: current.customer_id,
+          status: to,
+          paymentStatus: current.payment_status
+        }
+      }
+    ];
+
     if (shouldRestock(current.status, to)) {
-      await tx.execute(sql`
+      const restocked = await tx.execute<{
+        id: string;
+        product_id: string;
+        stock_quantity: number;
+      }>(sql`
         UPDATE variant v SET stock_quantity = v.stock_quantity + oi.quantity
         FROM order_item oi
         WHERE oi.order_id = ${orderId}::uuid AND oi.variant_id = v.id
+        RETURNING v.id, v.product_id, v.stock_quantity
       `);
+      for (const row of restocked) {
+        events.push({
+          name: "stock.changed",
+          payload: {
+            variantId: row.id,
+            productId: row.product_id,
+            available: Number(row.stock_quantity)
+          }
+        });
+      }
     }
 
     // Points are earned on delivery, not on payment: an undelivered order can
@@ -267,14 +298,41 @@ export async function changeOrderStatus(
                 ${orderId}::uuid, ${`Earned on ${current.number}`})
       `);
     }
+
+    await outbox(tx).append(events, systemClock.now());
   });
 }
 
 export async function setPaymentStatus(orderId: string, status: PaymentStatus): Promise<void> {
-  await db().execute(sql`
-    UPDATE "order" SET payment_status = ${status}::payment_status, updated_at = now()
-    WHERE id = ${orderId}::uuid
-  `);
+  await db().transaction(async (tx) => {
+    const rows = await tx.execute<{
+      status: OrderStatus;
+      number: string;
+      customer_id: string;
+    }>(sql`
+      UPDATE "order" SET payment_status = ${status}::payment_status, updated_at = now()
+      WHERE id = ${orderId}::uuid
+      RETURNING status, number, customer_id
+    `);
+    const row = rows[0];
+    if (!row) throw AppError.notFound("Order", orderId);
+
+    await outbox(tx).append(
+      [
+        {
+          name: "order.state_changed",
+          payload: {
+            orderId,
+            number: row.number,
+            customerId: row.customer_id,
+            status: row.status,
+            paymentStatus: status
+          }
+        }
+      ],
+      systemClock.now()
+    );
+  });
 }
 
 export async function saveStaffNote(orderId: string, note: string): Promise<void> {

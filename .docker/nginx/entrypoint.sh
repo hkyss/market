@@ -56,6 +56,22 @@ server {
         proxy_pass http://node:3000/api/health;
     }
 
+    # The realtime gateway is a separate process: Next cannot accept a
+    # connection upgrade in a route handler. See docs/adr/0006.
+    location /ws {
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        # An idle socket is normal here; the gateway pings every 30s.
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+        proxy_pass http://realtime:3001;
+    }
+
     location / {
         proxy_http_version 1.1;
         proxy_set_header Host $host;

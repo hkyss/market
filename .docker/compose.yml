@@ -95,8 +95,10 @@ services:
       - ../apps:/workspace/apps
       - composer-cache:/tmp/composer-cache
 
+  # Drains the outbox into Redis. Exactly one instance by design: two would
+  # relay every event twice. See docs/adr/0006.
   queue-node:
-    profiles: ["workers"]
+    profiles: ["workers", "next"]
     env_file: *app-env-file
     build:
       context: ..
@@ -107,6 +109,25 @@ services:
     environment:
       <<: *app-env
       NODE_ENV: ${NODE_ENV:-development}
+    volumes:
+      - ../apps:/workspace/apps
+      - node-cache:/workspace/.cache
+
+  # Holds the browser WebSocket connections. Unlike the worker this one may be
+  # scaled: it owns no queue, only sockets, and Redis carries the fan-out.
+  realtime:
+    profiles: ["next"]
+    env_file: *app-env-file
+    build:
+      context: ..
+      dockerfile: .docker/node/Dockerfile
+    depends_on: *datastore-deps
+    working_dir: /workspace/apps
+    command: ["sh", "/usr/local/bin/start-realtime-preset"]
+    environment:
+      <<: *app-env
+      NODE_ENV: ${NODE_ENV:-development}
+      REALTIME_PORT: "3001"
     volumes:
       - ../apps:/workspace/apps
       - node-cache:/workspace/.cache

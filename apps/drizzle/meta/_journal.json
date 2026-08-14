@@ -15,6 +15,13 @@
       "when": 1786168108730,
       "tag": "0001_last_network",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1786713309142,
+      "tag": "0002_absurd_stepford_cuckoos",
+      "breakpoints": true
     }
   ]
 }
