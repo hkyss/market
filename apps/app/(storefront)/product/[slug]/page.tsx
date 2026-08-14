@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { attributeDefinitions, displayAttributeValue, findProductBySlug } from "@/modules/catalog";
+import {
+  attributeDefinitions,
+  displayAttributeValue,
+  findProductBySlug,
+  isPurchasable
+} from "@/modules/catalog";
+import { lowStockThreshold } from "@/modules/settings";
 import { BuyBox } from "@/modules/catalog/ui";
 import { SaveToggle } from "@/modules/saved/ui";
 import { ProductQuestionDialog } from "@/modules/forms/ui";
@@ -33,9 +39,10 @@ export default async function ProductPage({ params }: PageProps) {
   if (!product) notFound();
 
   const copy = dictionary(LOCALE);
-  const [definitions, reviews] = await Promise.all([
+  const [definitions, reviews, threshold] = await Promise.all([
     attributeDefinitions(LOCALE),
-    approvedReviewsFor(product.id)
+    approvedReviewsFor(product.id),
+    lowStockThreshold()
   ]);
   /** The "from" price a structured-data offer quotes; the shopper picks in the buy box. */
   const cheapest = product.variants.reduce<(typeof product.variants)[number] | undefined>(
@@ -43,7 +50,7 @@ export default async function ProductPage({ params }: PageProps) {
       !best || variant.price.amountMinor < best.price.amountMinor ? variant : best,
     undefined
   );
-  const totalStock = product.variants.reduce((acc, variant) => acc + variant.stockQuantity, 0);
+  const anyInStock = product.variants.some((variant) => isPurchasable(variant.availability));
 
   const specifications = definitions
     .filter((definition) => definition.showInSpecs && definition.key in product.attributes)
@@ -99,11 +106,14 @@ export default async function ProductPage({ params }: PageProps) {
           <BuyBox
             variants={product.variants}
             locale={LOCALE}
+            lowStockThreshold={threshold}
             labels={{
               options: copy.product.options,
               addToCart: copy.product.addToCart,
               addedToCart: copy.product.addedToCart,
               inStock: copy.catalog.inStock,
+              lowStock: copy.catalog.lowStock,
+              lastOne: copy.catalog.lastOne,
               outOfStock: copy.catalog.outOfStock,
               notify: {
                 trigger: copy.product.notifyMe,
@@ -189,8 +199,9 @@ export default async function ProductPage({ params }: PageProps) {
                   "@type": "Offer",
                   price: (cheapest.price.amountMinor / 100).toFixed(2),
                   priceCurrency: cheapest.price.currency,
-                  availability:
-                    totalStock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
+                  availability: anyInStock
+                    ? "https://schema.org/InStock"
+                    : "https://schema.org/OutOfStock"
                 }
               : undefined,
             aggregateRating:

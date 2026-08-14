@@ -1,4 +1,5 @@
 import type { Money } from "@/modules/shared/domain/money";
+import type { Availability } from "./availability";
 import type { FilterWidget } from "./attribute";
 
 export interface ProductCard {
@@ -39,7 +40,11 @@ export interface VariantView {
   readonly options: Readonly<Record<string, string>>;
   readonly price: Money;
   readonly compareAtPrice?: Money;
-  readonly stockQuantity: number;
+  /**
+   * What the shopper is told. The raw count stays on the server: this object is
+   * serialised into a client component.
+   */
+  readonly availability: Availability;
   readonly weightGrams: number;
 }
 

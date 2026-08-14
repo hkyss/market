@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { formatMoney } from "@/modules/shared/domain";
+import { formatMoney, variantChannel } from "@/modules/shared/domain";
 import { AddToCart } from "@/modules/cart/ui";
 import { BackInStockDialog, type BackInStockLabels } from "@/modules/forms/ui";
+import { useChannels } from "@/modules/realtime/ui";
 import { Badge, RadioGroup, RadioGroupItem } from "@/ui";
+import { availabilityOf, isPurchasable, type Availability } from "../domain/availability";
 import type { VariantView } from "../domain/product";
 
 export interface BuyBoxProps {
@@ -16,8 +18,16 @@ export interface BuyBoxProps {
     addedToCart: string;
     inStock: string;
     outOfStock: string;
+    /** Carries a `{count}` placeholder, e.g. "Only {count} left". */
+    lowStock: string;
+    lastOne: string;
     notify: BackInStockLabels;
   };
+  /**
+   * Above this count the server says only "in stock", so a live update has to
+   * apply the same rule rather than publish the number it was given.
+   */
+  lowStockThreshold: number;
   /** Actions that sit beside the add button but do not depend on the variant. */
   children?: ReactNode;
 }
@@ -34,12 +44,44 @@ function optionLabel(variant: VariantView): string {
  * page cannot advertise one variant and basket another. A product with a
  * single variant shows no chooser and adds that variant.
  */
-export function BuyBox({ variants, locale, labels, children }: BuyBoxProps) {
+function availabilityLabel(availability: Availability, labels: BuyBoxProps["labels"]): string {
+  switch (availability.state) {
+    case "in_stock":
+      return labels.inStock;
+    case "low_stock":
+      return availability.remaining === 1
+        ? labels.lastOne
+        : labels.lowStock.replace("{count}", String(availability.remaining));
+    case "out_of_stock":
+      return labels.outOfStock;
+  }
+}
+
+export function BuyBox({ variants, locale, labels, lowStockThreshold, children }: BuyBoxProps) {
   const [selectedId, setSelectedId] = useState(variants[0]?.id);
+  // Overrides arriving over the socket; the server-rendered value stands until
+  // one does, so the page is correct with the connection switched off.
+  const [live, setLive] = useState<Record<string, Availability>>({});
+
+  // Every variant on the page, not only the chosen one: the chooser shows a
+  // badge for each and they all go stale together otherwise.
+  useChannels(
+    variants.map((variant) => variantChannel(variant.id)),
+    (event) => {
+      if (event.name !== "stock.changed") return;
+      setLive((current) => ({
+        ...current,
+        [event.payload.variantId]: availabilityOf(event.payload.available, lowStockThreshold)
+      }));
+    }
+  );
+
   const selected = variants.find((variant) => variant.id === selectedId) ?? variants[0];
   if (!selected) return null;
 
-  const inStock = selected.stockQuantity > 0;
+  const shown = (variant: VariantView): Availability => live[variant.id] ?? variant.availability;
+  const selectedAvailability = shown(selected);
+  const inStock = isPurchasable(selectedAvailability);
 
   return (
     <>
@@ -50,8 +92,18 @@ export function BuyBox({ variants, locale, labels, children }: BuyBoxProps) {
             {formatMoney(selected.compareAtPrice, locale)}
           </span>
         ) : null}
-        <Badge tone={inStock ? "positive" : "neutral"}>
-          {inStock ? labels.inStock : labels.outOfStock}
+        <Badge
+          tone={
+            selectedAvailability.state === "in_stock"
+              ? "positive"
+              : selectedAvailability.state === "low_stock"
+                ? "caution"
+                : "neutral"
+          }
+          // A count that changes under the reader is worth announcing once.
+          aria-live="polite"
+        >
+          {availabilityLabel(selectedAvailability, labels)}
         </Badge>
       </p>
 
@@ -89,8 +141,8 @@ export function BuyBox({ variants, locale, labels, children }: BuyBoxProps) {
                 </span>
                 <span className="flex items-center gap-3">
                   <span className="tabular-nums">{formatMoney(variant.price, locale)}</span>
-                  <Badge tone={variant.stockQuantity > 0 ? "positive" : "neutral"}>
-                    {variant.stockQuantity > 0 ? `${variant.stockQuantity}` : labels.outOfStock}
+                  <Badge tone={isPurchasable(shown(variant)) ? "positive" : "neutral"}>
+                    {availabilityLabel(shown(variant), labels)}
                   </Badge>
                 </span>
               </label>

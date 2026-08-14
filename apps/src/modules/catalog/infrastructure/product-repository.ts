@@ -8,6 +8,8 @@ import {
   type Page,
   type PageRequest
 } from "@/modules/shared";
+import { lowStockThreshold } from "@/modules/settings";
+import { availabilityOf } from "../domain/availability";
 import {
   EMPTY_SELECTION,
   MAX_QUERY_LENGTH,
@@ -366,12 +368,13 @@ async function loadVariants(productId: string) {
     WHERE v.product_id = ${productId}::uuid AND v.is_active
     ORDER BY v.sort_order, v.sku
   `);
+  const threshold = await lowStockThreshold();
   return rows.map((row) => ({
     id: row.id,
     sku: row.sku,
     options: row.options,
     price: money(Number(row.amount_minor), "USD"),
-    stockQuantity: Number(row.stock_quantity),
+    availability: availabilityOf(Number(row.stock_quantity), threshold),
     weightGrams: Number(row.weight_grams),
     ...(row.compare_at_minor ? { compareAtPrice: money(Number(row.compare_at_minor), "USD") } : {})
   }));

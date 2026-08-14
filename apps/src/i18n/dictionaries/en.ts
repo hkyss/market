@@ -73,6 +73,10 @@ export const en = {
     noResultsBody: "Try removing a filter or widening the price range.",
     clearFilters: "Clear all filters",
     inStock: "In stock",
+    // A template rather than a function: labels cross into client components,
+    // and a function cannot be serialised over that boundary.
+    lowStock: "Only {count} left",
+    lastOne: "Last one",
     outOfStock: "Out of stock",
     priceRange: "Price",
     brand: "Brand",

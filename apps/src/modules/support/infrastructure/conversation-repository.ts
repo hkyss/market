@@ -84,7 +84,7 @@ export async function openConversationFor(identity: {
     return {
       id: found.id,
       state: found.state,
-      ...(identity.customerId ?? found.customer_id
+      ...((identity.customerId ?? found.customer_id)
         ? { customerId: identity.customerId ?? found.customer_id! }
         : {}),
       ...(found.cart_token ? { cartToken: found.cart_token } : {})
@@ -185,10 +185,7 @@ export async function appendMessage(input: {
   });
 }
 
-export async function markRead(
-  conversationId: string,
-  by: "shopper" | "staff"
-): Promise<void> {
+export async function markRead(conversationId: string, by: "shopper" | "staff"): Promise<void> {
   const column = by === "staff" ? sql`staff_read_at` : sql`shopper_read_at`;
   await db().transaction(async (tx) => {
     await tx.execute(sql`

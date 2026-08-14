@@ -5,6 +5,8 @@ export type {
   FilterWidget
 } from "./domain/attribute";
 export { displayAttributeValue, normalizeAttributeValue } from "./domain/attribute";
+export type { Availability } from "./domain/availability";
+export { availabilityOf, isPurchasable } from "./domain/availability";
 export type { AttributeSelection, FilterSelection, SortKey } from "./domain/filter";
 export {
   EMPTY_SELECTION,
