@@ -180,6 +180,17 @@ export const en = {
       project: "Project — needs work"
     }
   },
+  offline: {
+    title: "No connection",
+    body: "The page could not be reached. Your cart and account are safe — they live on the server, not in this tab.",
+    retry: "Try again"
+  },
+  push: {
+    enable: "Notify me about my orders",
+    enabled: "Order notifications on",
+    blocked: "Notifications are blocked in this browser's settings.",
+    unsupported: "This browser cannot show notifications."
+  },
   support: {
     open: "Chat with us",
     title: "Support",

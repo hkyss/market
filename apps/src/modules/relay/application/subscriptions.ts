@@ -1,5 +1,6 @@
-import { createEventRegistry, type EventRegistry } from "@/modules/shared";
+import { config, createEventRegistry, type EventRegistry } from "@/modules/shared";
 import { notifyBackInStock, notifyPriceDrop } from "@/modules/forms";
+import { pushToCustomer } from "@/modules/notification";
 
 /**
  * What happens because something happened. Adding an integration is a line
@@ -25,6 +26,24 @@ export function storeSubscriptions(): EventRegistry {
       currency: string;
     };
     await notifyPriceDrop(payload.variantId, payload.wasMinor, payload.nowMinor, payload.currency);
+  });
+
+  registry.on("order.state_changed", async (event) => {
+    const payload = event.payload as {
+      orderId: string;
+      number: string;
+      customerId: string;
+      status: string;
+    };
+    // Only the states a shopper is waiting on. Every transition would be noise,
+    // and a notification nobody wants is how an app loses the permission.
+    if (!["confirmed", "shipped", "delivered", "cancelled"].includes(payload.status)) return;
+
+    await pushToCustomer(payload.customerId, {
+      title: `Order ${payload.number}`,
+      body: `Your order is now ${payload.status}.`,
+      url: `${config().APP_URL.replace(/\/$/, "")}/account/orders`
+    });
   });
 
   return registry;

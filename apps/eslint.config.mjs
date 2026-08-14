@@ -12,6 +12,19 @@ export default tseslint.config(
     files: ["*.mjs", "*.ts", "drizzle.config.ts"],
     languageOptions: { globals: { process: "readonly", console: "readonly" } }
   },
+  {
+    // The service worker runs in its own global scope, not the page's.
+    files: ["public/sw.js"],
+    languageOptions: {
+      globals: {
+        self: "readonly",
+        caches: "readonly",
+        clients: "readonly",
+        fetch: "readonly",
+        Response: "readonly"
+      }
+    }
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

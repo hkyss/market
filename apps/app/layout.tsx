@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { dictionary } from "@/i18n";
 import { isThemeChoice, THEME_COOKIE } from "@/ui";
+import { ServiceWorker } from "@/modules/notification/ui";
 import "./globals.css";
 
 const copy = dictionary("en");
@@ -28,7 +29,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   return (
     <html lang="en" {...(theme ? { "data-theme": theme } : {})}>
-      <body>{children}</body>
+      <body>
+        <ServiceWorker />
+        {children}
+      </body>
     </html>
   );
 }

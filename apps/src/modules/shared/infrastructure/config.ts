@@ -27,6 +27,11 @@ const schema = z.object({
   S3_ACCESS_KEY: z.string().default("minioadmin"),
   S3_SECRET_KEY: z.string().default("minioadmin"),
   AUTH_SECRET: z.string().min(16),
+  // Absent in a checkout that has not generated a pair; push is then simply
+  // not offered rather than failing at startup.
+  VAPID_PUBLIC_KEY: z.string().default(""),
+  VAPID_PRIVATE_KEY: z.string().default(""),
+  VAPID_SUBJECT: z.string().default("mailto:shop@market.localhost"),
   DEFAULT_LOCALE: z.string().default("en"),
   DEFAULT_CURRENCY: z.literal("USD").default("USD")
 });

@@ -4,6 +4,7 @@ import { pointsBalance, tierRuleFor } from "@/modules/loyalty";
 import { formatMoney, systemClock } from "@/modules/shared";
 import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { Badge, Card, EmptyState } from "@/ui";
+import { PushToggle } from "@/modules/notification/ui";
 
 export default async function AccountOverviewPage() {
   const copy = dictionary(LOCALE);
@@ -64,6 +65,18 @@ export default async function AccountOverviewPage() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg tracking-tightest">{copy.push.enable}</h2>
+        <PushToggle
+          labels={{
+            enable: copy.push.enable,
+            enabled: copy.push.enabled,
+            blocked: copy.push.blocked,
+            unsupported: copy.push.unsupported
+          }}
+        />
       </section>
     </div>
   );
