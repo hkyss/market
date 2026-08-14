@@ -8,6 +8,8 @@ Terms used in this codebase. If code and this file disagree, one of them is wron
 
 **Variant** — what a customer buys: SKU, price, stock, weight, dimensions. A Product always has at least one Variant; a Product with no options has exactly one. Price and stock exist nowhere else.
 
+**Availability** — what a shopper is told about a Variant's stock: in stock, a specific count once it falls to the threshold configured in Settings, or out of stock. The raw stock number is never published; Availability is the only form in which it leaves the server.
+
 **Attribute** — a named characteristic of a Product (scale length, pickup configuration, cable length). Values live in `product.attributes`; the definitions live in **Attribute Definition** and are managed by an operator, not by a migration.
 
 **Attribute Definition** — the registry entry for one Attribute: key, type, unit, widget, whether it is filterable, comparable, and shown in specifications.
@@ -30,7 +32,7 @@ An Order always references a Customer, never a User. An administrator is a User 
 
 ## Commerce
 
-**Cart** — a server-side basket identified by an anonymous token, so it survives a change of device and is visible to staff when abandoned. Prices are recomputed on every read; the client never supplies one.
+**Cart** — a server-side basket identified by an anonymous cookie token, so it survives a browser restart and is visible to staff when abandoned. The token belongs to one browser: a guest's basket does not follow them to another device, and only signing in merges it into the Customer's. Prices are recomputed on every read; the client never supplies one.
 
 **Favorites** and **Comparison** — client-held lists for a guest, merged into the Customer's saved items on sign-in. Neither affects price or stock.
 
@@ -70,10 +72,20 @@ Contact details are store **Settings**, not content.
 
 **Review** — a rating and body written by a Customer, held in a moderation queue until approved. Marked as a verified purchase when the reviewer has a delivered Order containing that Product.
 
+## Support
+
+**Conversation** — one continuous exchange between the store and a single shopper. It belongs to a Customer when there is one and to an anonymous cart token otherwise, so a guest keeps their history until they sign in and it follows them.
+
+**Message** — one entry in a Conversation, written either by the shopper or by a member of staff. Stored and ordered by the server; the realtime connection only delivers it sooner.
+
 ## Cross-cutting
 
 **Money** — an integer count of minor units plus a currency code. Never a float, never a decimal string.
 
 **Locale** — a language registered in the database. Content translations are edited in the admin; interface strings are dictionaries in the repository.
 
-**Port** — an interface with more than one real implementation: `PaymentProvider`, `ShippingRateProvider`, `SearchProvider`, `MediaStorage`. Anything with only a speculative second implementation is not a port; it subscribes to domain events instead.
+**Port** — an interface with more than one real implementation. There are two: `ShippingProvider`, where operator rate rules and a carrier API are genuinely interchangeable, and `MediaStorage`, backed by S3-compatible storage in the application and by an in-memory store in tests. Payment and search have none — each has a single implementation, and [ADR-0005](docs/adr/0005-search-stays-in-postgres.md) records why a `SearchProvider` is not built. Anything with only a speculative second implementation is not a port; it subscribes to domain events instead.
+
+**Channel** — a named stream of updates a browser subscribes to over the realtime connection, named after the thing it describes: a Variant, an Order, a Cart, a Conversation, or the back office as a whole. Who may subscribe is decided by who owns that thing, not by who asks.
+
+**Presence** — the fact that a participant currently holds an open connection. It expires on its own and is never read back as a fact about the business.
