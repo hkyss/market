@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { listOrders, type OrderStatus, type OrderSummary } from "@/modules/order";
 import { formatMoney, pageRequest } from "@/modules/shared";
-import { dictionary, formatDate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { Badge, DataTable, EmptyState, Input, Pagination, type Column } from "@/ui";
-
-const LOCALE = "en";
 
 const STATUS_TONE: Record<OrderStatus, "neutral" | "positive" | "caution" | "critical"> = {
   pending: "caution",

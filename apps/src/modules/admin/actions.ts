@@ -10,8 +10,7 @@ import {
   setPromoCodeActive,
   setShippingMethodActive
 } from "./catalog-editing";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE } from "@/i18n";
 
 export interface AdminFormState {
   readonly ok?: boolean;

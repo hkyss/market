@@ -11,12 +11,10 @@ import { lowStockThreshold } from "@/modules/settings";
 import { BuyBox } from "@/modules/catalog/ui";
 import { SaveToggle } from "@/modules/saved/ui";
 import { ProductQuestionDialog } from "@/modules/forms/ui";
-import { dictionary, formatDate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { approvedReviewsFor } from "@/modules/review";
 import { WriteReview } from "@/modules/review/ui";
 import { Badge, Card, Separator } from "@/ui";
-
-const LOCALE = "en";
 
 interface PageProps {
   params: Promise<{ slug: string }>;

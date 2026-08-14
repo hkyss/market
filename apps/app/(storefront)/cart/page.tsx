@@ -4,13 +4,11 @@ import { currentCart, priceCart } from "@/modules/cart";
 import { OrderSummaryPanel, QuantityStepper, RemoveButton } from "@/modules/cart/ui";
 import { applyPromoCodeFormAction, setPointsFormAction } from "@/modules/cart";
 import { formatMoney } from "@/modules/shared";
-import { dictionary, interpolate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, interpolate } from "@/i18n";
 import { Button, Card, EmptyState, Input } from "@/ui";
 
 /** Reads the session on every request; never prerendered. */
 export const dynamic = "force-dynamic";
-
-const LOCALE = "en";
 
 export const metadata: Metadata = { title: dictionary(LOCALE).cart.title };
 

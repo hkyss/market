@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { categoriesWithFilterCounts } from "@/modules/admin";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 import { Badge, DataTable, EmptyState, type Column } from "@/ui";
-
-const LOCALE = "en";
 
 interface Row {
   id: string;

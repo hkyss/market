@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findArticle, listArticles } from "@/modules/content";
-import { dictionary, formatDate } from "@/i18n";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 
 interface PageProps {
   params: Promise<{ slug: string }>;

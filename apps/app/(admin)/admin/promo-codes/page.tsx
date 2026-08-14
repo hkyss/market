@@ -1,9 +1,7 @@
 import { adminPromoCodes, togglePromoCodeAction, type PromoCodeRow } from "@/modules/admin";
 import { formatMoney } from "@/modules/shared";
-import { dictionary, formatDate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { Badge, Button, DataTable, EmptyState, type Column } from "@/ui";
-
-const LOCALE = "en";
 
 export default async function AdminPromoCodesPage() {
   const copy = dictionary(LOCALE);

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findPage } from "@/modules/content";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE } from "@/i18n";
 
 interface PageProps {
   params: Promise<{ slug: string }>;

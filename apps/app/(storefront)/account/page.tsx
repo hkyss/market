@@ -2,10 +2,8 @@ import { currentCustomer } from "@/modules/identity";
 import { ordersForCustomer } from "@/modules/order";
 import { pointsBalance, tierRuleFor } from "@/modules/loyalty";
 import { formatMoney, systemClock } from "@/modules/shared";
-import { dictionary, formatDate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { Badge, Card, EmptyState } from "@/ui";
-
-const LOCALE = "en";
 
 export default async function AccountOverviewPage() {
   const copy = dictionary(LOCALE);

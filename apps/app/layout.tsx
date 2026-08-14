@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
 import { dictionary } from "@/i18n";
+import { isThemeChoice, THEME_COOKIE } from "@/ui";
 import "./globals.css";
 
 const copy = dictionary("en");
@@ -17,9 +19,15 @@ export const viewport: Viewport = {
   ]
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Stamped server-side so the first paint is already the chosen palette. An
+  // absent cookie means "follow the system", which the stylesheet handles
+  // through prefers-color-scheme, so no attribute is written at all.
+  const chosen = (await cookies()).get(THEME_COOKIE)?.value;
+  const theme = isThemeChoice(chosen) && chosen !== "system" ? chosen : undefined;
+
   return (
-    <html lang="en">
+    <html lang="en" {...(theme ? { "data-theme": theme } : {})}>
       <body>{children}</body>
     </html>
   );

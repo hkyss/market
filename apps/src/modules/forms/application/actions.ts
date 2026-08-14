@@ -3,14 +3,13 @@
 import { headers } from "next/headers";
 import { FORM_SCHEMAS, recordSubmission, type FormType } from "..";
 import { HONEYPOT_FIELD } from "../domain/honeypot";
+import { DEFAULT_LOCALE as LOCALE } from "@/i18n";
 
 export interface FormResult {
   readonly ok: boolean;
   readonly message?: string;
   readonly fieldErrors?: Readonly<Record<string, string>>;
 }
-
-const LOCALE = "en";
 
 /**
  * One entry point for every form type. The type selects its schema, so a new

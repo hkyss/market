@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { listPromotionPages } from "@/modules/promotion";
 import { systemClock } from "@/modules/shared";
-import { dictionary, formatDate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { Card, EmptyState } from "@/ui";
-
-const LOCALE = "en";
 
 export const metadata: Metadata = {
   title: dictionary(LOCALE).nav.promotions,

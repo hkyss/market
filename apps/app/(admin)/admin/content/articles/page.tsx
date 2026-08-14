@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { adminArticles, type AdminArticleRow } from "@/modules/admin";
-import { formatDate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, formatDate } from "@/i18n";
 import { Badge, Button, DataTable, EmptyState, type Column } from "@/ui";
-
-const LOCALE = "en";
 
 export default async function AdminArticlesPage() {
   const rows = await adminArticles(LOCALE);

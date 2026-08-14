@@ -1,8 +1,7 @@
 import { adminFaq, deleteFaqEntryAction, faqGroupOptions } from "@/modules/admin";
 import { DeleteContentButton, FaqEntryEditor, NewFaqEntryForm } from "@/modules/admin/ui";
 import { EmptyState } from "@/ui";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE } from "@/i18n";
 
 export default async function AdminFaqPage() {
   const [entries, groups] = await Promise.all([adminFaq(LOCALE), faqGroupOptions(LOCALE)]);

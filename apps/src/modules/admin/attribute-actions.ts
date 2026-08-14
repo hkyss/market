@@ -15,8 +15,7 @@ import {
   updateAttribute
 } from "./attribute-editing";
 import type { AdminFormState } from "./actions";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE } from "@/i18n";
 
 const KEY = z
   .string()

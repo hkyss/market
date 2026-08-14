@@ -41,3 +41,5 @@ export {
 } from "./controls";
 export { DataTable, Pagination, type Column, type DataTableProps } from "./table";
 export { ToastProvider, useToast, type Toast } from "./toast";
+export { isThemeChoice, THEME_COOKIE, type ThemeChoice } from "./theme";
+export { ThemeToggle } from "./theme-toggle";

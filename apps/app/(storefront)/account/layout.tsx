@@ -3,12 +3,10 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { currentViewer } from "@/modules/identity";
 import { SignOutButton } from "@/modules/identity/ui";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 
 /** Reads the session on every request; never prerendered. */
 export const dynamic = "force-dynamic";
-
-const LOCALE = "en";
 
 export default async function AccountLayout({ children }: { children: ReactNode }) {
   const viewer = await currentViewer();

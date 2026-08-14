@@ -1,6 +1,5 @@
 import { searchSuggestions } from "@/modules/catalog";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE } from "@/i18n";
 
 /**
  * The typeahead reads through a GET so a keystroke that is already obsolete can

@@ -3,8 +3,7 @@ import { notFound } from "next/navigation";
 import { adminArticle, deleteArticleAction } from "@/modules/admin";
 import { ArticleEditor, DeleteContentButton } from "@/modules/admin/ui";
 import { Badge } from "@/ui";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE } from "@/i18n";
 
 interface PageProps {
   params: Promise<{ id: string }>;

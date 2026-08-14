@@ -1,8 +1,6 @@
 import { addressesFor, currentCustomer } from "@/modules/identity";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 import { Badge, Card, EmptyState } from "@/ui";
-
-const LOCALE = "en";
 
 export default async function AccountAddressesPage() {
   const copy = dictionary(LOCALE);

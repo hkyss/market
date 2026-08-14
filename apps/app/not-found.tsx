@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { dictionary } from "@/i18n";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 
 export default function NotFound() {
   const copy = dictionary(LOCALE);

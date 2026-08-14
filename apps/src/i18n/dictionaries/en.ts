@@ -4,6 +4,9 @@
  */
 export const en = {
   common: {
+    themeSystem: "Appearance: follows your system",
+    themeLight: "Appearance: light",
+    themeDark: "Appearance: dark",
     brand: "Resonant",
     tagline: "Instruments and audio equipment, chosen carefully.",
     search: "Search",

@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listArticles } from "@/modules/content";
-import { dictionary, formatDate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { EmptyState } from "@/ui";
-
-const LOCALE = "en";
 
 export const metadata: Metadata = {
   title: dictionary(LOCALE).nav.journal,

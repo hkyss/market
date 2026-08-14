@@ -3,9 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categoryFilterConfig } from "@/modules/admin";
 import { CategoryFilterEditor } from "@/modules/admin/ui";
-import { dictionary } from "@/i18n";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 
 interface PageProps {
   params: Promise<{ id: string }>;

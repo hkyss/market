@@ -6,6 +6,7 @@ import { AppError } from "@/modules/shared";
 import { currentCart } from "@/modules/cart";
 import { createGuestCustomer, currentCustomer } from "@/modules/identity";
 import { placeOrder } from "./place-order";
+import { DEFAULT_LOCALE as LOCALE } from "@/i18n";
 
 const schema = z.object({
   email: z.string().email(),
@@ -25,8 +26,6 @@ export interface CheckoutState {
   readonly error?: string;
   readonly fieldErrors?: Readonly<Record<string, string>>;
 }
-
-const LOCALE = "en";
 
 function optional(value: FormDataEntryValue | null): string | undefined {
   const text = String(value ?? "").trim();

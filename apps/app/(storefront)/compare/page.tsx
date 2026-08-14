@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { ComparisonView } from "@/modules/catalog/ui";
-import { dictionary, interpolate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, interpolate } from "@/i18n";
 import { LIST_LIMITS } from "@/modules/saved";
-
-const LOCALE = "en";
 
 export const metadata: Metadata = {
   title: dictionary(LOCALE).common.compare,

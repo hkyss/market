@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { adminProducts, type AdminProductRow } from "@/modules/admin";
 import { formatMoney } from "@/modules/shared";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 import { Badge, DataTable, EmptyState, Input, type Column } from "@/ui";
-
-const LOCALE = "en";
 
 export default async function AdminProductsPage({
   searchParams

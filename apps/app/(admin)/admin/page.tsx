@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { dashboardMetrics, lowStock, revenueByDay } from "@/modules/admin";
 import { formatMoney, money } from "@/modules/shared";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 import { Badge, Card, EmptyState } from "@/ui";
-
-const LOCALE = "en";
 
 export const metadata: Metadata = {
   title: dictionary(LOCALE).admin.dashboard,

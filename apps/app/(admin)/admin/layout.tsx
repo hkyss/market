@@ -22,12 +22,10 @@ import { SignOutButton } from "@/modules/identity/ui";
 import { ActivityToasts } from "@/modules/admin/ui";
 import { RealtimeProvider } from "@/modules/realtime/ui";
 import { ToastProvider } from "@/ui";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 
 /** Reads the session on every request; never prerendered. */
 export const dynamic = "force-dynamic";
-
-const LOCALE = "en";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const viewer = await currentViewer();

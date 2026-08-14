@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { adminAttributes } from "@/modules/admin";
 import { AttributeRow, NewAttributeForm } from "@/modules/admin/ui";
-import { dictionary } from "@/i18n";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 
 export const metadata: Metadata = {
   title: dictionary(LOCALE).admin.attributes,

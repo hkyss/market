@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { listReviews, moderateReviewAction, type ReviewRow } from "@/modules/review";
-import { dictionary, formatDate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { Badge, Button, DataTable, EmptyState, type Column } from "@/ui";
-
-const LOCALE = "en";
 
 export default async function AdminReviewsPage({
   searchParams

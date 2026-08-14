@@ -3,10 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findOrderByNumber } from "@/modules/order";
 import { formatMoney } from "@/modules/shared";
-import { dictionary, formatDate, interpolate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate, interpolate } from "@/i18n";
 import { Badge, Button, Card, Separator } from "@/ui";
-
-const LOCALE = "en";
 
 interface PageProps {
   params: Promise<{ number: string }>;

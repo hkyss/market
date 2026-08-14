@@ -4,11 +4,9 @@ import { notFound } from "next/navigation";
 import { adminCustomerDetail, saveCustomerNoteAction } from "@/modules/admin";
 import { PointsAdjuster } from "@/modules/admin/ui";
 import { formatMoney } from "@/modules/shared";
-import { dictionary, formatDate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { Badge, Button, Card, DataTable, EmptyState, Textarea, type Column } from "@/ui";
 import type { CustomerLedgerRow, CustomerOrderRow } from "@/modules/admin";
-
-const LOCALE = "en";
 
 interface PageProps {
   params: Promise<{ id: string }>;

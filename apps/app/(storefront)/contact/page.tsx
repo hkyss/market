@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { storeSettings } from "@/modules/settings";
 import { CallbackDialog, ContactForm } from "@/modules/forms/ui";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 import { Card } from "@/ui";
-
-const LOCALE = "en";
 
 export const metadata: Metadata = {
   title: dictionary(LOCALE).nav.contact,

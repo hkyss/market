@@ -9,10 +9,8 @@ import {
 } from "@/modules/order";
 import { StatusControl } from "@/modules/order/ui";
 import { formatMoney } from "@/modules/shared";
-import { dictionary, formatDate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { Badge, Button, Card, Separator, Textarea } from "@/ui";
-
-const LOCALE = "en";
 
 interface PageProps {
   params: Promise<{ number: string }>;

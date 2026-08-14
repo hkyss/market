@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { FavoritesView } from "@/modules/catalog/ui";
-import { dictionary } from "@/i18n";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 
 export const metadata: Metadata = {
   title: dictionary(LOCALE).common.favorites,

@@ -9,13 +9,12 @@ import {
   openConversationFor
 } from "../infrastructure/conversation-repository";
 import type { MessageRecord } from "../infrastructure/conversation-repository";
+import { DEFAULT_LOCALE as LOCALE } from "@/i18n";
 
 export interface ConversationView {
   readonly conversationId: string;
   readonly messages: readonly MessageRecord[];
 }
-
-const LOCALE = "en";
 
 /**
  * Called when a shopper actually opens the widget, not on every page view: a

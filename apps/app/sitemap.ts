@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
 import { sql } from "drizzle-orm";
 import { config, db } from "@/modules/shared";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE } from "@/i18n";
 
 /**
  * Only canonical, indexable URLs. Filtered catalog views live in the query

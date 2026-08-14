@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { TradeInForm } from "@/modules/forms/ui";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 import { Card } from "@/ui";
-
-const LOCALE = "en";
 
 export const metadata: Metadata = {
   title: dictionary(LOCALE).tradeIn.title,

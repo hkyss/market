@@ -9,9 +9,8 @@ import { listFooterPages } from "@/modules/content";
 import { SavedCountLink, SavedProvider } from "@/modules/saved/ui";
 import { RealtimeProvider } from "@/modules/realtime/ui";
 import { ChatWidget } from "@/modules/support/ui";
-import { dictionary } from "@/i18n";
-
-const LOCALE = "en";
+import { ThemeToggle } from "@/ui";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 
 export default async function StorefrontLayout({ children }: { children: ReactNode }) {
   const copy = dictionary(LOCALE);
@@ -90,6 +89,13 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
               />
 
               <div className="ml-auto flex items-center gap-1 md:ml-0">
+                <ThemeToggle
+                  labels={{
+                    system: copy.common.themeSystem,
+                    light: copy.common.themeLight,
+                    dark: copy.common.themeDark
+                  }}
+                />
                 <SavedCountLink list="compare" href="/compare" label={copy.common.compare} />
                 <SavedCountLink list="favorites" href="/favorites" label={copy.common.favorites} />
                 <IconLink href="/account" label={copy.common.account}>

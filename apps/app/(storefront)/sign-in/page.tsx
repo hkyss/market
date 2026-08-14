@@ -3,13 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentViewer } from "@/modules/identity";
 import { SignInForm } from "@/modules/identity/ui";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 import { Card } from "@/ui";
 
 /** Reads the session on every request; never prerendered. */
 export const dynamic = "force-dynamic";
-
-const LOCALE = "en";
 
 export const metadata: Metadata = {
   title: dictionary(LOCALE).common.signIn,

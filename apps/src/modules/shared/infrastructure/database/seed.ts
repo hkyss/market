@@ -9,8 +9,7 @@ import {
   PRODUCTS,
   type SeedCategory
 } from "./seed-data";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE } from "@/i18n";
 
 async function main(): Promise<void> {
   const env = config().APP_ENV;

@@ -1,9 +1,7 @@
 import { requireStaff } from "@/modules/identity";
 import { staffInbox } from "@/modules/support";
 import { OperatorConsole } from "@/modules/support/ui";
-import { dictionary } from "@/i18n";
-
-const LOCALE = "en";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 
 /** Reads a live inbox on every request; nothing here is worth caching. */
 export const dynamic = "force-dynamic";

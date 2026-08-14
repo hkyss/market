@@ -6,13 +6,12 @@ import { CheckoutForm, type ShippingChoice } from "@/modules/order/ui";
 import { currentCustomer } from "@/modules/identity";
 import { configuredShippingProvider } from "@/modules/shipping";
 import { formatMoney } from "@/modules/shared";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 import { Card } from "@/ui";
 
 /** Reads the session on every request; never prerendered. */
 export const dynamic = "force-dynamic";
 
-const LOCALE = "en";
 const DEFAULT_COUNTRY = "US";
 
 export const metadata: Metadata = { title: dictionary(LOCALE).checkout.title };

@@ -3,10 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { editableProduct } from "@/modules/admin";
 import { ProductEditor } from "@/modules/admin/ui";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 import { Badge } from "@/ui";
-
-const LOCALE = "en";
 
 interface PageProps {
   params: Promise<{ id: string }>;

@@ -17,8 +17,8 @@ import {
   savePage
 } from "./content-editing";
 import type { AdminFormState } from "./actions";
+import { DEFAULT_LOCALE as LOCALE } from "@/i18n";
 
-const LOCALE = "en";
 const STATE = z.enum(["draft", "published"]);
 
 function optional(value: FormDataEntryValue | null): string | undefined {

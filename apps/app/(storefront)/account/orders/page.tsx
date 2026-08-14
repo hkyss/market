@@ -1,12 +1,10 @@
 import { currentCustomer } from "@/modules/identity";
 import { ordersForCustomer } from "@/modules/order";
 import { formatMoney } from "@/modules/shared";
-import { dictionary, formatDate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { LiveOrderStatus, ReorderButton } from "@/modules/order/ui";
 import { DataTable, EmptyState, type Column } from "@/ui";
 import type { OrderSummary } from "@/modules/order";
-
-const LOCALE = "en";
 
 export default async function AccountOrdersPage() {
   const copy = dictionary(LOCALE);

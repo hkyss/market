@@ -3,10 +3,8 @@ import { ArrowRight } from "lucide-react";
 import { EMPTY_SELECTION, listProducts, rootCategories } from "@/modules/catalog";
 import { ProductCard } from "@/modules/catalog/ui";
 import { pageRequest } from "@/modules/shared";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 import { Button } from "@/ui";
-
-const LOCALE = "en";
 
 export default async function HomePage() {
   const copy = dictionary(LOCALE);

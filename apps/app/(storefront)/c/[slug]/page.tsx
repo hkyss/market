@@ -12,10 +12,8 @@ import {
 } from "@/modules/catalog";
 import { FilterPanel, ProductCard } from "@/modules/catalog/ui";
 import { pageRequest } from "@/modules/shared";
-import { dictionary, plural } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, plural } from "@/i18n";
 import { EmptyState, Pagination } from "@/ui";
-
-const LOCALE = "en";
 
 interface PageProps {
   params: Promise<{ slug: string }>;

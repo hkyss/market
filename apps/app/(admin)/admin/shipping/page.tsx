@@ -4,10 +4,8 @@ import {
   type ShippingMethodRow
 } from "@/modules/admin";
 import { formatMoney, money } from "@/modules/shared";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 import { Badge, Button, DataTable, EmptyState, type Column } from "@/ui";
-
-const LOCALE = "en";
 
 function describeRate(row: ShippingMethodRow): string {
   switch (row.kind) {

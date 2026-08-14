@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { faqGroups } from "@/modules/content";
-import { dictionary } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
 import { EmptyState } from "@/ui";
-
-const LOCALE = "en";
 
 export const metadata: Metadata = {
   title: dictionary(LOCALE).nav.faq,

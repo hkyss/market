@@ -1,11 +1,9 @@
 import { currentCustomer } from "@/modules/identity";
 import { ledgerFor, listTiers, pointsBalance, tierRuleFor } from "@/modules/loyalty";
 import { formatMoney, money, systemClock } from "@/modules/shared";
-import { dictionary, formatDate } from "@/i18n";
+import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { Badge, Card, DataTable, EmptyState, type Column } from "@/ui";
 import type { LedgerRow } from "@/modules/loyalty";
-
-const LOCALE = "en";
 
 export default async function AccountLoyaltyPage() {
   const copy = dictionary(LOCALE);
