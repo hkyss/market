@@ -208,6 +208,19 @@ export default async function CatalogPage({ params, searchParams }: PageProps) {
                       favorite: copy.saved.addToFavorites,
                       compare: copy.saved.addToCompare
                     }}
+                    quickView={{
+                      trigger: copy.catalog.quickView,
+                      description: copy.catalog.quickViewDescription,
+                      inStock: copy.catalog.inStock,
+                      lowStock: copy.catalog.lowStock,
+                      lastOne: copy.catalog.lastOne,
+                      outOfStock: copy.catalog.outOfStock,
+                      options: copy.product.options,
+                      addToCart: copy.product.addToCart,
+                      addedToCart: copy.product.addedToCart,
+                      fullDetails: copy.catalog.fullDetails,
+                      loading: copy.common.loading
+                    }}
                   />
                 ))}
               </div>

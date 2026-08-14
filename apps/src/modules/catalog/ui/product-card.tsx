@@ -2,15 +2,18 @@ import Link from "next/link";
 import { formatMoney } from "@/modules/shared/domain";
 import { SaveToggle } from "@/modules/saved/ui";
 import { Badge } from "@/ui";
+import { QuickView, type QuickViewLabels } from "./quick-view";
 import type { ProductCard as ProductCardModel } from "../domain/product";
 
 export interface ProductCardProps {
   product: ProductCardModel;
   locale: string;
   labels: { inStock: string; outOfStock: string; favorite: string; compare: string };
+  /** Omitted where a quick view makes no sense, such as inside the comparison table. */
+  quickView?: QuickViewLabels;
 }
 
-export function ProductCard({ product, locale, labels }: ProductCardProps) {
+export function ProductCard({ product, locale, labels, quickView }: ProductCardProps) {
   const image = product.imageUrl;
   const discounted =
     product.compareAtPrice && product.price
@@ -51,6 +54,11 @@ export function ProductCard({ product, locale, labels }: ProductCardProps) {
       </Link>
 
       <div className="pointer-events-none absolute right-2 top-2 flex flex-col gap-1.5">
+        {quickView ? (
+          <span className="pointer-events-auto">
+            <QuickView slug={product.slug} locale={locale} labels={quickView} />
+          </span>
+        ) : null}
         <span className="pointer-events-auto">
           <SaveToggle
             productId={product.id}

@@ -13,6 +13,8 @@ export interface WriteReviewProps {
     title: string;
     rating: string;
     reviewTitle: string;
+    photos: string;
+    photosHint: string;
     body: string;
     send: string;
     sent: string;
@@ -85,6 +87,18 @@ export function WriteReview({ productId, labels }: WriteReviewProps) {
             </Field>
             <Field label={labels.body} required hint="At least 20 characters">
               {(props) => <Textarea {...props} name="body" rows={5} />}
+            </Field>
+            <Field label={labels.photos} hint={labels.photosHint}>
+              {(props) => (
+                <input
+                  {...props}
+                  type="file"
+                  name="photos"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  multiple
+                  className="text-sm file:mr-3 file:rounded-md file:border file:border-[var(--line-strong)] file:bg-transparent file:px-3 file:py-1.5 file:text-sm"
+                />
+              )}
             </Field>
 
             {result && !result.ok ? (

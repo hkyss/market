@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db, toDate } from "@/modules/shared";
+import { mediaSrcSet, mediaUrl, variantKey } from "@/modules/media";
 
 export type ReviewStatus = "pending" | "approved" | "rejected";
 
@@ -14,6 +15,13 @@ export interface ReviewRow {
   readonly status: ReviewStatus;
   readonly isVerifiedPurchase: boolean;
   readonly createdAt: Date;
+  readonly photos: readonly ReviewPhoto[];
+}
+
+export interface ReviewPhoto {
+  readonly url: string;
+  readonly srcSet: string;
+  readonly alt: string;
 }
 
 interface Row extends Record<string, unknown> {
@@ -27,6 +35,7 @@ interface Row extends Record<string, unknown> {
   status: ReviewStatus;
   is_verified_purchase: boolean;
   created_at: Date;
+  photo_keys: string[] | null;
 }
 
 function toRow(row: Row): ReviewRow {
@@ -40,14 +49,33 @@ function toRow(row: Row): ReviewRow {
     status: row.status,
     isVerifiedPurchase: row.is_verified_purchase,
     createdAt: toDate(row.created_at),
+    photos: (row.photo_keys ?? []).map((key) => ({
+      // The smallest variant is the right default for a thumbnail strip; the
+      // browser picks a larger candidate only if it is actually shown larger.
+      url: mediaUrl(variantKey(key, 320)),
+      srcSet: mediaSrcSet(key),
+      // The product-page query does not select a name, because the reader is
+      // already looking at the product; the generic wording covers both.
+      alt: row.product_name
+        ? `Photograph attached to a review of ${row.product_name}`
+        : "Photograph attached to a review"
+    })),
     ...(row.title ? { title: row.title } : {})
   };
 }
 
+/** Photographs belong to the review, so they load with it rather than per row. */
+const PHOTO_KEYS = sql`
+  (SELECT array_agg(m.storage_key ORDER BY rm.sort_order)
+   FROM review_media rm JOIN media m ON m.id = rm.media_id
+   WHERE rm.review_id = r.id) AS photo_keys
+`;
+
 export async function listReviews(locale: string, status?: ReviewStatus): Promise<ReviewRow[]> {
   const rows = await db().execute<Row>(sql`
     SELECT r.id, t.name AS product_name, t.slug AS product_slug, c.email AS customer_email,
-           r.rating, r.title, r.body, r.status, r.is_verified_purchase, r.created_at
+           r.rating, r.title, r.body, r.status, r.is_verified_purchase, r.created_at,
+           ${PHOTO_KEYS}
     FROM review r
     JOIN product p ON p.id = r.product_id
     JOIN product_translation t ON t.product_id = p.id AND t.locale = ${locale}
@@ -62,7 +90,8 @@ export async function listReviews(locale: string, status?: ReviewStatus): Promis
 export async function approvedReviewsFor(productId: string): Promise<ReviewRow[]> {
   const rows = await db().execute<Row>(sql`
     SELECT r.id, '' AS product_name, '' AS product_slug, c.email AS customer_email,
-           r.rating, r.title, r.body, r.status, r.is_verified_purchase, r.created_at
+           r.rating, r.title, r.body, r.status, r.is_verified_purchase, r.created_at,
+           ${PHOTO_KEYS}
     FROM review r
     JOIN customer c ON c.id = r.customer_id
     WHERE r.product_id = ${productId}::uuid AND r.status = 'approved'

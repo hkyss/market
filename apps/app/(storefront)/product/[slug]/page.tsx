@@ -264,6 +264,23 @@ export default async function ProductPage({ params }: PageProps) {
                 <p className="prose-measure mt-1 text-sm text-[var(--content-muted)]">
                   {review.body}
                 </p>
+                {review.photos.length > 0 ? (
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {review.photos.map((photo) => (
+                      <li key={photo.url}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={photo.url}
+                          srcSet={photo.srcSet}
+                          sizes="6rem"
+                          alt={photo.alt}
+                          loading="lazy"
+                          className="size-24 rounded-md object-cover"
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -277,6 +294,8 @@ export default async function ProductPage({ params }: PageProps) {
               title: copy.product.writeReview,
               rating: copy.product.rating,
               reviewTitle: copy.forms.name,
+              photos: copy.product.reviewPhotos,
+              photosHint: copy.product.reviewPhotosHint,
               body: copy.forms.message,
               send: copy.forms.send,
               sent: copy.product.reviewPending,

@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
-import { db, outbox, systemClock } from "@/modules/shared";
+import { AppError, db, outbox, systemClock } from "@/modules/shared";
+import { ingestImage, s3Storage } from "@/modules/media";
 import { currentCustomer } from "@/modules/identity";
 
 const schema = z.object({
@@ -17,6 +18,25 @@ export interface ReviewResult {
   readonly ok: boolean;
   readonly reason?: "unauthenticated" | "duplicate" | "invalid";
   readonly message?: string;
+}
+
+const MAX_PHOTOS = 4;
+
+async function ingestPhotos(entries: readonly FormDataEntryValue[]): Promise<string[]> {
+  const files = entries
+    .filter((entry): entry is File => entry instanceof File && entry.size > 0)
+    .slice(0, MAX_PHOTOS);
+
+  const ids: string[] = [];
+  for (const file of files) {
+    const ingested = await ingestImage(s3Storage(), {
+      bytes: new Uint8Array(await file.arrayBuffer()),
+      originalName: file.name,
+      mimeType: file.type
+    });
+    ids.push(ingested.mediaId);
+  }
+  return ids;
 }
 
 /**
@@ -41,6 +61,20 @@ export async function submitReviewAction(formData: FormData): Promise<ReviewResu
     };
   }
 
+  // Photographs are ingested before the review row exists: a failed resize then
+  // costs the reviewer a retry rather than leaving a stored review pointing at
+  // objects that were never written.
+  let photoIds: string[];
+  try {
+    photoIds = await ingestPhotos(formData.getAll("photos"));
+  } catch (error) {
+    return {
+      ok: false,
+      reason: "invalid",
+      message: error instanceof AppError ? error.message : "That image could not be read"
+    };
+  }
+
   const reviewId = await db().transaction(async (tx) => {
     const inserted = await tx.execute<{ id: string }>(sql`
       INSERT INTO review (product_id, customer_id, rating, title, body, status)
@@ -51,6 +85,14 @@ export async function submitReviewAction(formData: FormData): Promise<ReviewResu
     `);
     const id = inserted[0]?.id;
     if (!id) return undefined;
+
+    for (const [index, mediaId] of photoIds.entries()) {
+      await tx.execute(sql`
+        INSERT INTO review_media (review_id, media_id, sort_order)
+        VALUES (${id}::uuid, ${mediaId}::uuid, ${index})
+        ON CONFLICT (review_id, media_id) DO NOTHING
+      `);
+    }
 
     await outbox(tx).append(
       [{ name: "review.submitted", payload: { reviewId: id, productId: parsed.data.productId } }],

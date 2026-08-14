@@ -56,6 +56,14 @@ server {
         proxy_pass http://node:3000/api/health;
     }
 
+    # Objects are served through this origin rather than from the object store
+    # directly, so an image URL does not bake in a loopback address that only
+    # resolves on the machine running Compose.
+    location /media/ {
+        proxy_set_header Host $host;
+        proxy_pass http://minio:9000/media/;
+    }
+
     # The realtime gateway is a separate process: Next cannot accept a
     # connection upgrade in a route handler. See docs/adr/0006.
     location /ws {

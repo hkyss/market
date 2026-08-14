@@ -83,7 +83,10 @@ export const en = {
     outOfStock: "Out of stock",
     priceRange: "Price",
     brand: "Brand",
-    availability: "Availability"
+    availability: "Availability",
+    quickView: "Quick view",
+    quickViewDescription: "Price, availability and key specifications, without leaving the list.",
+    fullDetails: "Full details"
   },
   search: {
     searching: "Searching…",
@@ -108,6 +111,8 @@ export const en = {
     quantity: "Quantity",
     verifiedPurchase: "Verified purchase",
     writeReview: "Write a review",
+    reviewPhotos: "Photographs",
+    reviewPhotosHint: "Up to four; they appear once the review is approved.",
     noReviews: "No reviews yet",
     reviewPending: "Thank you — your review is queued for moderation.",
     reviewSignIn: "Reviews are written from an account.",

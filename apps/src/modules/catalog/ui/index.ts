@@ -8,3 +8,4 @@ export { FavoritesView, type FavoritesViewProps } from "./favorites-view";
 export { ComparisonView, type ComparisonViewProps } from "./comparison-view";
 export { RecentlyViewed, type RecentlyViewedProps } from "./recently-viewed";
 export { Recommendations, type RecommendationsProps } from "./recommendations";
+export { QuickView, type QuickViewLabels, type QuickViewProps } from "./quick-view";
