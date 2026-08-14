@@ -272,3 +272,36 @@ export async function setShippingMethodActive(id: string, isActive: boolean): Pr
     UPDATE shipping_method SET is_active = ${isActive}, updated_at = now() WHERE id = ${id}::uuid
   `);
 }
+
+export interface ProductImage {
+  readonly mediaId: string;
+  readonly storageKey: string;
+  readonly originalName: string;
+  readonly width?: number;
+  readonly height?: number;
+}
+
+/** What the editor shows above the uploader, in the order the storefront uses. */
+export async function productImages(productId: string): Promise<ProductImage[]> {
+  const rows = await db().execute<{
+    media_id: string;
+    storage_key: string;
+    original_name: string;
+    width: number | null;
+    height: number | null;
+  }>(sql`
+    SELECT m.id AS media_id, m.storage_key, m.original_name, m.width, m.height
+    FROM product_media pm
+    JOIN media m ON m.id = pm.media_id
+    WHERE pm.product_id = ${productId}::uuid
+    ORDER BY pm.sort_order
+  `);
+
+  return rows.map((row) => ({
+    mediaId: row.media_id,
+    storageKey: row.storage_key,
+    originalName: row.original_name,
+    ...(row.width === null ? {} : { width: Number(row.width) }),
+    ...(row.height === null ? {} : { height: Number(row.height) })
+  }));
+}

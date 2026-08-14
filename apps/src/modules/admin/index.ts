@@ -213,6 +213,7 @@ export type {
   EditableProduct,
   EditableVariant,
   ProductContentUpdate,
+  ProductImage,
   PromoCodeRow,
   ShippingMethodRow,
   VariantUpdate
@@ -221,6 +222,7 @@ export {
   adminPromoCodes,
   adminShippingMethods,
   editableProduct,
+  productImages,
   saveProductContent,
   saveVariants,
   setPromoCodeActive,

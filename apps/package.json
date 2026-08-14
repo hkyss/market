@@ -17,6 +17,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/modules/shared/infrastructure/database/migrate.ts",
     "db:seed": "tsx src/modules/shared/infrastructure/database/seed.ts",
+    "media:bucket": "tsx src/modules/media/infrastructure/ensure-bucket.ts",
     "db:studio": "drizzle-kit studio --host 0.0.0.0",
     "db:reset": "tsx src/modules/shared/infrastructure/database/reset.ts",
     "user:promote": "tsx src/modules/identity/infrastructure/promote.ts"

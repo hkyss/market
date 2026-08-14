@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { editableProduct } from "@/modules/admin";
+import { editableProduct, productImages } from "@/modules/admin";
 import { ProductEditor } from "@/modules/admin/ui";
+import { mediaSrcSet, mediaUrl, variantKey } from "@/modules/media";
+import { ImageUploader } from "@/modules/media/ui";
 import { DEFAULT_LOCALE as LOCALE, dictionary } from "@/i18n";
-import { Badge } from "@/ui";
+import { Badge, Card } from "@/ui";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -22,6 +24,7 @@ export default async function AdminProductPage({ params }: PageProps) {
   if (!product) notFound();
 
   const copy = dictionary(LOCALE);
+  const images = await productImages(product.id);
 
   return (
     <div className="flex flex-col gap-6">
@@ -47,6 +50,34 @@ export default async function AdminProductPage({ params }: PageProps) {
           </Link>
         </p>
       </div>
+
+      <Card>
+        <h2 className="mb-3 text-2xs font-medium uppercase tracking-wide text-[var(--content-subtle)]">
+          {copy.admin.images}
+        </h2>
+        {images.length > 0 ? (
+          <ul className="mb-4 flex flex-wrap gap-3">
+            {images.map((image) => (
+              <li key={image.mediaId}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={mediaUrl(variantKey(image.storageKey, 320))}
+                  srcSet={mediaSrcSet(image.storageKey)}
+                  sizes="8rem"
+                  alt={image.originalName}
+                  className="size-32 rounded-md object-cover"
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mb-4 text-2xs text-[var(--content-subtle)]">{copy.admin.noImages}</p>
+        )}
+        <ImageUploader
+          productId={product.id}
+          labels={{ add: copy.admin.addImage, uploading: copy.admin.uploading }}
+        />
+      </Card>
 
       <ProductEditor product={product} locale={LOCALE} />
     </div>

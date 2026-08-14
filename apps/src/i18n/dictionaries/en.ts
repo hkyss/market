@@ -187,6 +187,10 @@ export const en = {
     guest: "Guest"
   },
   admin: {
+    images: "Images",
+    noImages: "No images yet",
+    addImage: "Add image",
+    uploading: "Uploading…",
     conversations: "Conversations",
     newOrder: "New order",
     newEnquiry: "New enquiry",
