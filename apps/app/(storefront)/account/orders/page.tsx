@@ -2,8 +2,8 @@ import { currentCustomer } from "@/modules/identity";
 import { ordersForCustomer } from "@/modules/order";
 import { formatMoney } from "@/modules/shared";
 import { dictionary, formatDate } from "@/i18n";
-import { ReorderButton } from "@/modules/order/ui";
-import { Badge, DataTable, EmptyState, type Column } from "@/ui";
+import { LiveOrderStatus, ReorderButton } from "@/modules/order/ui";
+import { DataTable, EmptyState, type Column } from "@/ui";
 import type { OrderSummary } from "@/modules/order";
 
 const LOCALE = "en";
@@ -21,7 +21,11 @@ export default async function AccountOrdersPage() {
     },
     { key: "date", header: "Placed", cell: (row) => formatDate(row.placedAt, LOCALE) },
     { key: "items", header: "Items", align: "end", cell: (row) => row.itemCount },
-    { key: "status", header: "Status", cell: (row) => <Badge>{row.status}</Badge> },
+    {
+      key: "status",
+      header: "Status",
+      cell: (row) => <LiveOrderStatus orderId={row.id} status={row.status} />
+    },
     {
       key: "total",
       header: copy.cart.total,

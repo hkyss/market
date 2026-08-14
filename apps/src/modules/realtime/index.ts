@@ -5,5 +5,11 @@ export type {
   ViewerSummary
 } from "./domain/protocol";
 export { parseClientMessage, REALTIME_PATH } from "./domain/protocol";
-export type { Viewer } from "./domain/subscription";
-export { ANONYMOUS, grantable, maySubscribe } from "./domain/subscription";
+export type { Grant, Viewer } from "./domain/subscription";
+export {
+  ANONYMOUS,
+  grantable,
+  maySubscribe,
+  resolveChannel,
+  SELF_CART_CHANNEL
+} from "./domain/subscription";

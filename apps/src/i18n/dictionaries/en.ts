@@ -169,6 +169,10 @@ export const en = {
     }
   },
   admin: {
+    newOrder: "New order",
+    newEnquiry: "New enquiry",
+    newReview: "Review awaiting moderation",
+    newMessage: "New message from a shopper",
     dashboard: "Dashboard",
     catalog: "Catalog",
     products: "Products",

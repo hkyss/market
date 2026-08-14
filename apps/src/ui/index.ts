@@ -40,3 +40,4 @@ export {
   TabsTrigger
 } from "./controls";
 export { DataTable, Pagination, type Column, type DataTableProps } from "./table";
+export { ToastProvider, useToast, type Toast } from "./toast";

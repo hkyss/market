@@ -4,6 +4,7 @@ import { User } from "lucide-react";
 import { navigationTree, rootCategories } from "@/modules/catalog";
 import { CategoryDrawer, CategoryTree, SearchBox } from "@/modules/catalog/ui";
 import { CartCountLink, CartLinkFallback } from "@/modules/cart/ui/server";
+import { CartSync } from "@/modules/cart/ui";
 import { listFooterPages } from "@/modules/content";
 import { SavedCountLink, SavedProvider } from "@/modules/saved/ui";
 import { RealtimeProvider } from "@/modules/realtime/ui";
@@ -21,6 +22,7 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
 
   return (
     <RealtimeProvider>
+      <CartSync />
       <SavedProvider>
         <div className="flex min-h-dvh flex-col">
           <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--surface)]/85 backdrop-blur-md">

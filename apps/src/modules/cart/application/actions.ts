@@ -2,16 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { AppError } from "@/modules/shared";
+import { AppError, outbox, systemClock } from "@/modules/shared";
 import { ensureCart } from "./cart-session";
 import {
   addItem,
+  cartItemCount,
   removeItem,
   setPointsToRedeem,
   setPromoCode,
   setQuantity,
   touchCart,
-  variantAvailability
+  variantAvailability,
+  type CartRecord
 } from "../infrastructure/cart-repository";
 
 const addSchema = z.object({
@@ -35,6 +37,27 @@ function fail(error: unknown): ActionResult {
   throw error;
 }
 
+/**
+ * Tells this shopper's other tabs. Announced after the write rather than inside
+ * it: the basket is already saved, and a lost announcement costs a stale badge
+ * on a second tab until it is touched, not a lost item.
+ */
+async function announceCartChange(cart: CartRecord): Promise<void> {
+  await outbox().append(
+    [
+      {
+        name: "cart.changed",
+        payload: {
+          token: cart.token,
+          itemCount: await cartItemCount(cart.id),
+          ...(cart.customerId ? { customerId: cart.customerId } : {})
+        }
+      }
+    ],
+    systemClock.now()
+  );
+}
+
 export async function addToCartAction(formData: FormData): Promise<ActionResult> {
   try {
     const input = addSchema.parse({
@@ -53,6 +76,7 @@ export async function addToCartAction(formData: FormData): Promise<ActionResult>
 
     await addItem(cart.id, input.variantId, input.quantity);
     await touchCart(cart.id);
+    await announceCartChange(cart);
     revalidatePath("/cart");
     return { ok: true };
   } catch (error) {
@@ -68,6 +92,7 @@ export async function setQuantityAction(formData: FormData): Promise<ActionResul
     });
     const cart = await ensureCart();
     await setQuantity(cart.id, input.cartItemId, input.quantity);
+    await announceCartChange(cart);
     revalidatePath("/cart");
     return { ok: true };
   } catch (error) {
@@ -80,6 +105,7 @@ export async function removeFromCartAction(formData: FormData): Promise<ActionRe
     const cartItemId = z.string().uuid().parse(formData.get("cartItemId"));
     const cart = await ensureCart();
     await removeItem(cart.id, cartItemId);
+    await announceCartChange(cart);
     revalidatePath("/cart");
     return { ok: true };
   } catch (error) {

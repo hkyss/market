@@ -46,14 +46,41 @@ export function maySubscribe(viewer: Viewer, channel: string): boolean {
   return false;
 }
 
+/**
+ * A page asks for its own cart by this name rather than by token. The token is
+ * httpOnly, and printing it into the HTML so the client could name its channel
+ * would hand it to any script on the page.
+ */
+export const SELF_CART_CHANNEL = "cart:self";
+
+/** The concrete channel behind a name the client used, or nothing if there is none. */
+export function resolveChannel(viewer: Viewer, requested: string): string | undefined {
+  if (requested !== SELF_CART_CHANNEL) return requested;
+  return viewer.cartToken ? `cart:${viewer.cartToken}` : undefined;
+}
+
+export interface Grant {
+  /** What the client called it, and what events for it are labelled with. */
+  readonly requested: string;
+  /** What the gateway subscribes to. */
+  readonly concrete: string;
+}
+
 export function grantable(
   viewer: Viewer,
   requested: readonly string[]
-): { readonly granted: string[]; readonly denied: string[] } {
-  const granted: string[] = [];
+): { readonly granted: Grant[]; readonly denied: string[] } {
+  const granted: Grant[] = [];
   const denied: string[] = [];
-  for (const channel of requested) {
-    (maySubscribe(viewer, channel) ? granted : denied).push(channel);
+
+  for (const name of requested) {
+    const concrete = resolveChannel(viewer, name);
+    if (concrete && maySubscribe(viewer, concrete)) {
+      granted.push({ requested: name, concrete });
+    } else {
+      denied.push(name);
+    }
   }
+
   return { granted, denied };
 }

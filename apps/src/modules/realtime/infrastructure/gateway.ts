@@ -21,7 +21,7 @@ import {
   type ServerMessage
 } from "../domain/protocol";
 import { newBucket, take, SAY_LIMITS, SIGNAL_LIMITS, type Bucket } from "../domain/rate-limit";
-import { grantable, maySubscribe, type Viewer } from "../domain/subscription";
+import { grantable, maySubscribe, resolveChannel, type Viewer } from "../domain/subscription";
 import {
   staffConnected,
   staffDisconnected,
@@ -37,7 +37,11 @@ const HEARTBEAT_MS = 30_000;
 interface Connection {
   readonly socket: WebSocket;
   readonly viewer: Viewer;
-  readonly channels: Set<string>;
+  /**
+   * Concrete channel to the name the client used for it. They differ only for
+   * the cart alias, whose token the browser is deliberately not told.
+   */
+  readonly channels: Map<string, string>;
   alive: boolean;
   say: Bucket;
   signal: Bucket;
@@ -61,7 +65,10 @@ function broadcast(channel: string, message: ServerMessage, except?: Connection)
 
 function fanOutEvent(event: IntegrationEvent): void {
   for (const channel of channelsFor(event)) {
-    broadcast(channel, { type: "event", channel, event });
+    for (const connection of connections) {
+      const asRequested = connection.channels.get(channel);
+      if (asRequested) send(connection, { type: "event", channel: asRequested, event });
+    }
   }
 }
 
@@ -92,16 +99,23 @@ async function handleClientMessage(connection: Connection, raw: string): Promise
 
     case "subscribe": {
       const { granted, denied } = grantable(connection.viewer, message.channels);
-      for (const channel of granted) {
+      for (const grant of granted) {
         if (connection.channels.size >= MAX_CHANNELS_PER_CONNECTION) break;
-        connection.channels.add(channel);
+        connection.channels.set(grant.concrete, grant.requested);
       }
-      send(connection, { type: "subscribed", channels: granted, denied });
+      send(connection, {
+        type: "subscribed",
+        channels: granted.map((grant) => grant.requested),
+        denied
+      });
       return;
     }
 
     case "unsubscribe":
-      for (const channel of message.channels) connection.channels.delete(channel);
+      for (const name of message.channels) {
+        const concrete = resolveChannel(connection.viewer, name);
+        if (concrete) connection.channels.delete(concrete);
+      }
       return;
 
     case "typing": {
@@ -170,7 +184,7 @@ async function onUpgrade(
     const connection: Connection = {
       socket: ws,
       viewer,
-      channels: new Set(),
+      channels: new Map(),
       alive: true,
       say: newBucket(SAY_LIMITS, Date.now()),
       signal: newBucket(SIGNAL_LIMITS, Date.now())

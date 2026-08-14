@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ANONYMOUS, grantable, maySubscribe, type Viewer } from "./subscription";
+import {
+  ANONYMOUS,
+  grantable,
+  maySubscribe,
+  resolveChannel,
+  SELF_CART_CHANNEL,
+  type Viewer
+} from "./subscription";
 
 const staff: Viewer = { isStaff: true, orderIds: [], conversationIds: [] };
 const shopper: Viewer = {
@@ -50,8 +57,31 @@ describe("subscription authorization", () => {
 
   it("splits a batch into what was granted and what was refused", () => {
     expect(grantable(shopper, ["variant:v-1", "admin", "order:order-1", "nonsense"])).toEqual({
-      granted: ["variant:v-1", "order:order-1"],
+      granted: [
+        { requested: "variant:v-1", concrete: "variant:v-1" },
+        { requested: "order:order-1", concrete: "order:order-1" }
+      ],
       denied: ["admin", "nonsense"]
     });
+  });
+
+  it("resolves the cart alias to the viewer's own token", () => {
+    expect(resolveChannel(shopper, SELF_CART_CHANNEL)).toBe("cart:token-a");
+    expect(grantable(shopper, [SELF_CART_CHANNEL])).toEqual({
+      granted: [{ requested: SELF_CART_CHANNEL, concrete: "cart:token-a" }],
+      denied: []
+    });
+  });
+
+  it("refuses the cart alias to a visitor who has no cart", () => {
+    expect(resolveChannel(ANONYMOUS, SELF_CART_CHANNEL)).toBeUndefined();
+    expect(grantable(ANONYMOUS, [SELF_CART_CHANNEL]).denied).toEqual([SELF_CART_CHANNEL]);
+  });
+
+  it("never lets the alias reach someone else's cart", () => {
+    // The alias is the only way in; naming a token directly still needs to be
+    // the token this connection carries.
+    expect(maySubscribe(shopper, "cart:token-b")).toBe(false);
+    expect(resolveChannel(staff, SELF_CART_CHANNEL)).toBeUndefined();
   });
 });
