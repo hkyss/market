@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, MessageSquare } from "lucide-react";
+import { Bell, MessageSquare, TrendingDown } from "lucide-react";
 import {
   Button,
   Dialog,
@@ -236,6 +236,49 @@ export interface TradeInLabels {
   failed: string;
   optional: string;
   conditions: Readonly<Record<"mint" | "good" | "playable" | "project", string>>;
+}
+
+/**
+ * The same shape as the back-in-stock request, and deliberately a separate
+ * form type: a shopper waiting for a restock and one waiting for a discount
+ * want different news, and closing one must not close the other.
+ */
+export function PriceDropDialog({
+  variantSku,
+  labels
+}: {
+  variantSku: string;
+  labels: BackInStockLabels;
+}) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="lg">
+          <TrendingDown />
+          {labels.trigger}
+        </Button>
+      </DialogTrigger>
+      <DialogContent title={labels.title}>
+        <FormShell
+          type="price_drop"
+          submitLabel={labels.send}
+          sentLabel={labels.sent}
+          failedLabel={labels.failed}
+          hidden={{ variantSku }}
+        >
+          {(error) => (
+            <Field
+              label={labels.email}
+              required
+              {...(error("email") ? { error: error("email") } : {})}
+            >
+              {(props) => <Input {...props} name="email" type="email" autoComplete="email" />}
+            </Field>
+          )}
+        </FormShell>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 export function TradeInForm({ labels }: { labels: TradeInLabels }) {

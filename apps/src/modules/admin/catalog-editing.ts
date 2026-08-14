@@ -1,5 +1,13 @@
 import { sql } from "drizzle-orm";
-import { AppError, db, money, type Money } from "@/modules/shared";
+import {
+  AppError,
+  db,
+  money,
+  outbox,
+  systemClock,
+  type IntegrationEvent,
+  type Money
+} from "@/modules/shared";
 
 export interface EditableVariant {
   readonly id: string;
@@ -155,11 +163,20 @@ export async function saveVariants(
   updates: readonly VariantUpdate[]
 ): Promise<void> {
   await db().transaction(async (tx) => {
+    const events: IntegrationEvent[] = [];
+
     for (const update of updates) {
-      const owned = await tx.execute<{ id: string }>(sql`
-        SELECT id FROM variant WHERE id = ${update.id}::uuid AND product_id = ${productId}::uuid
-      `);
-      if (owned.length === 0) throw AppError.notFound("Variant", update.id);
+      const owned = await tx.execute<{ id: string; stock_quantity: number; price: string | null }>(
+        sql`
+          SELECT v.id, v.stock_quantity,
+                 (SELECT vp.amount_minor FROM variant_price vp
+                  WHERE vp.variant_id = v.id AND vp.currency = 'USD') AS price
+          FROM variant v
+          WHERE v.id = ${update.id}::uuid AND v.product_id = ${productId}::uuid
+        `
+      );
+      const before = owned[0];
+      if (!before) throw AppError.notFound("Variant", update.id);
 
       await tx.execute(sql`
         UPDATE variant SET stock_quantity = ${update.stockQuantity},
@@ -173,7 +190,34 @@ export async function saveVariants(
         DO UPDATE SET amount_minor = EXCLUDED.amount_minor,
                       compare_at_minor = EXCLUDED.compare_at_minor
       `);
+
+      if (Number(before.stock_quantity) !== update.stockQuantity) {
+        events.push({
+          name: "stock.changed",
+          payload: {
+            variantId: update.id,
+            productId,
+            available: update.stockQuantity
+          }
+        });
+      }
+
+      const wasMinor = before.price === null ? undefined : Number(before.price);
+      if (wasMinor !== undefined && update.priceMinor < wasMinor) {
+        events.push({
+          name: "price.dropped",
+          payload: {
+            variantId: update.id,
+            productId,
+            wasMinor,
+            nowMinor: update.priceMinor,
+            currency: "USD"
+          }
+        });
+      }
     }
+
+    await outbox(tx).append(events, systemClock.now());
   });
 }
 

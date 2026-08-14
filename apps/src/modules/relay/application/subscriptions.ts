@@ -1,5 +1,5 @@
 import { createEventRegistry, type EventRegistry } from "@/modules/shared";
-import { notifyBackInStock } from "@/modules/forms";
+import { notifyBackInStock, notifyPriceDrop } from "@/modules/forms";
 
 /**
  * What happens because something happened. Adding an integration is a line
@@ -15,6 +15,16 @@ export function storeSubscriptions(): EventRegistry {
     if (payload.available > 0) {
       await notifyBackInStock(payload.variantId);
     }
+  });
+
+  registry.on("price.dropped", async (event) => {
+    const payload = event.payload as {
+      variantId: string;
+      wasMinor: number;
+      nowMinor: number;
+      currency: string;
+    };
+    await notifyPriceDrop(payload.variantId, payload.wasMinor, payload.nowMinor, payload.currency);
   });
 
   return registry;

@@ -16,6 +16,16 @@ export type IntegrationEvent =
       };
     }
   | {
+      readonly name: "price.dropped";
+      readonly payload: {
+        readonly variantId: string;
+        readonly productId: string;
+        readonly wasMinor: number;
+        readonly nowMinor: number;
+        readonly currency: string;
+      };
+    }
+  | {
       readonly name: "order.placed";
       readonly payload: {
         readonly orderId: string;
@@ -97,6 +107,8 @@ export function conversationChannel(conversationId: string): string {
 export function channelsFor(event: IntegrationEvent): readonly string[] {
   switch (event.name) {
     case "stock.changed":
+      return [variantChannel(event.payload.variantId), ADMIN_CHANNEL];
+    case "price.dropped":
       return [variantChannel(event.payload.variantId), ADMIN_CHANNEL];
     case "order.placed":
       return [orderChannel(event.payload.orderId), ADMIN_CHANNEL];

@@ -2,7 +2,8 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, outbox, systemClock, toDate } from "@/modules/shared";
 
-export type FormType = "contact" | "callback" | "product_question" | "back_in_stock" | "trade_in";
+export type FormType =
+  "contact" | "callback" | "product_question" | "back_in_stock" | "price_drop" | "trade_in";
 
 export type SubmissionStatus = "new" | "in_progress" | "closed";
 
@@ -25,6 +26,7 @@ export const FORM_SCHEMAS = {
     message: z.string().min(5).max(4000)
   }),
   back_in_stock: z.object({ email: base.email, variantSku: z.string().min(1) }),
+  price_drop: z.object({ email: base.email, variantSku: z.string().min(1) }),
   trade_in: z.object({
     ...base,
     instrument: z.string().min(2).max(200),
@@ -118,6 +120,6 @@ export async function setSubmissionStatus(
 }
 export type { FormResult } from "./application/actions";
 export { submitFormAction } from "./application/actions";
-export { notifyBackInStock } from "./application/back-in-stock";
+export { notifyBackInStock, notifyPriceDrop } from "./application/back-in-stock";
 export { HONEYPOT_FIELD } from "./domain/honeypot";
 export { setSubmissionStatusAction } from "./application/moderation-actions";

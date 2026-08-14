@@ -12,7 +12,7 @@ import {
 import { lowStockThreshold } from "@/modules/settings";
 import { BuyBox, RecentlyViewed, Recommendations } from "@/modules/catalog/ui";
 import { SaveToggle } from "@/modules/saved/ui";
-import { ProductQuestionDialog } from "@/modules/forms/ui";
+import { PriceDropDialog, ProductQuestionDialog } from "@/modules/forms/ui";
 import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { approvedReviewsFor } from "@/modules/review";
 import { WriteReview } from "@/modules/review/ui";
@@ -133,6 +133,17 @@ export default async function ProductPage({ params }: PageProps) {
               }
             }}
           >
+            <PriceDropDialog
+              variantSku={cheapest?.sku ?? product.variants[0]?.sku ?? ""}
+              labels={{
+                trigger: copy.product.watchPrice,
+                title: copy.product.watchPrice,
+                email: copy.forms.email,
+                send: copy.forms.send,
+                sent: copy.forms.sent,
+                failed: copy.forms.failed
+              }}
+            />
             <ProductQuestionDialog
               productSlug={product.slug}
               labels={{

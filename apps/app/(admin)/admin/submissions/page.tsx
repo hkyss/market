@@ -8,7 +8,14 @@ import {
 import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
 import { Badge, Button, DataTable, EmptyState, type Column } from "@/ui";
 
-const TYPES: FormType[] = ["contact", "callback", "product_question", "back_in_stock", "trade_in"];
+const TYPES: FormType[] = [
+  "contact",
+  "callback",
+  "product_question",
+  "back_in_stock",
+  "price_drop",
+  "trade_in"
+];
 
 export default async function AdminSubmissionsPage({
   searchParams

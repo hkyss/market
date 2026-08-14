@@ -7,6 +7,7 @@ export const formType = pgEnum("form_type", [
   "callback",
   "product_question",
   "back_in_stock",
+  "price_drop",
   "trade_in"
 ]);
 

@@ -3,6 +3,7 @@ export {
   BackInStockDialog,
   CallbackDialog,
   ContactForm,
+  PriceDropDialog,
   ProductQuestionDialog,
   TradeInForm,
   type BackInStockLabels,

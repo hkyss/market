@@ -98,6 +98,7 @@ export const en = {
     addedToCart: "Added to cart",
     options: "Choose an option",
     notifyMe: "Notify me when available",
+    watchPrice: "Tell me if the price drops",
     askQuestion: "Ask about this product",
     specifications: "Specifications",
     description: "Description",
