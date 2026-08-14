@@ -462,3 +462,84 @@ export async function comparisonMatrix(
 
   return { products, rows };
 }
+
+/**
+ * Ranked ids become cards through the shared mapping, then are put back into
+ * rank order — `productCardsByIds` sorts by name, which is right for a saved
+ * list and wrong for a recommendation.
+ */
+async function cardsInOrder(ids: readonly string[], locale: string): Promise<ProductCard[]> {
+  const cards = await productCardsByIds(ids, locale);
+  const byId = new Map(cards.map((card) => [card.id, card]));
+  return ids.flatMap((id) => {
+    const card = byId.get(id);
+    return card ? [card] : [];
+  });
+}
+
+/**
+ * What people actually put in the same basket. Computed from frozen order
+ * lines, so it reflects what was bought rather than what is merchandised.
+ */
+export async function boughtTogether(
+  productId: string,
+  locale: string,
+  limit = 4
+): Promise<ProductCard[]> {
+  const rows = await db().execute<{ product_id: string }>(sql`
+    SELECT other_v.product_id, count(*) AS times
+    FROM order_item mine
+    JOIN variant mine_v ON mine_v.id = mine.variant_id
+    JOIN order_item other ON other.order_id = mine.order_id AND other.id <> mine.id
+    JOIN variant other_v ON other_v.id = other.variant_id
+    JOIN product other_p ON other_p.id = other_v.product_id AND other_p.status = 'active'
+    WHERE mine_v.product_id = ${productId}::uuid
+      AND other_v.product_id <> ${productId}::uuid
+    GROUP BY other_v.product_id
+    ORDER BY times DESC, other_v.product_id
+    LIMIT ${limit}
+  `);
+  return cardsInOrder(
+    rows.map((row) => row.product_id),
+    locale
+  );
+}
+
+/**
+ * Nearest neighbours inside the same category: most specifications in common
+ * first, then closest in price. No second datastore, and no model to train —
+ * the same reasoning as ADR-0005 applied to recommendations.
+ */
+export async function similarProducts(
+  productId: string,
+  locale: string,
+  limit = 4
+): Promise<ProductCard[]> {
+  const rows = await db().execute<{ product_id: string }>(sql`
+    WITH me AS (
+      SELECT p.id, p.primary_category_id, p.attributes,
+             (SELECT min(vp.amount_minor)
+              FROM variant v JOIN variant_price vp ON vp.variant_id = v.id
+              WHERE v.product_id = p.id AND vp.currency = ${CURRENCY}) AS price
+      FROM product p WHERE p.id = ${productId}::uuid
+    )
+    SELECT p.id AS product_id
+    FROM product p, me
+    WHERE p.id <> me.id
+      AND p.primary_category_id = me.primary_category_id
+      AND p.status = 'active'
+    ORDER BY
+      (SELECT count(*) FROM jsonb_each(me.attributes) e
+       WHERE p.attributes -> e.key = e.value) DESC,
+      abs(COALESCE((SELECT min(vp.amount_minor)
+                    FROM variant v JOIN variant_price vp ON vp.variant_id = v.id
+                    WHERE v.product_id = p.id AND vp.currency = ${CURRENCY}), 0)
+          - COALESCE(me.price, 0)),
+      p.id
+    LIMIT ${limit}
+  `);
+  return cardsInOrder(
+    rows.map((row) => row.product_id),
+    locale
+  );
+}

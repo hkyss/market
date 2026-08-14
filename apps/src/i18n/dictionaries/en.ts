@@ -91,6 +91,9 @@ export const en = {
     showAll: "Show all {count} results"
   },
   product: {
+    boughtTogether: "Often bought together",
+    similar: "Similar instruments",
+    recentlyViewed: "Recently viewed",
     addToCart: "Add to cart",
     addedToCart: "Added to cart",
     options: "Choose an option",

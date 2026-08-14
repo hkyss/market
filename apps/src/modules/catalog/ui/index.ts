@@ -6,3 +6,5 @@ export { ProductCard, type ProductCardProps } from "./product-card";
 export { SearchBox, type SearchBoxProps } from "./search-box";
 export { FavoritesView, type FavoritesViewProps } from "./favorites-view";
 export { ComparisonView, type ComparisonViewProps } from "./comparison-view";
+export { RecentlyViewed, type RecentlyViewedProps } from "./recently-viewed";
+export { Recommendations, type RecommendationsProps } from "./recommendations";

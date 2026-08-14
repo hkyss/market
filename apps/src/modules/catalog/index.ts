@@ -37,7 +37,9 @@ export {
   facetsFor,
   findProductBySlug,
   listProducts,
+  boughtTogether,
   productCardsByIds,
+  similarProducts,
   searchSuggestions
 } from "./infrastructure/product-repository";
 export type { CategoryNode, FilterLandingPageView } from "./infrastructure/taxonomy-repository";

@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   attributeDefinitions,
+  boughtTogether,
   displayAttributeValue,
   findProductBySlug,
-  isPurchasable
+  isPurchasable,
+  similarProducts
 } from "@/modules/catalog";
 import { lowStockThreshold } from "@/modules/settings";
-import { BuyBox } from "@/modules/catalog/ui";
+import { BuyBox, RecentlyViewed, Recommendations } from "@/modules/catalog/ui";
 import { SaveToggle } from "@/modules/saved/ui";
 import { ProductQuestionDialog } from "@/modules/forms/ui";
 import { DEFAULT_LOCALE as LOCALE, dictionary, formatDate } from "@/i18n";
@@ -37,11 +39,19 @@ export default async function ProductPage({ params }: PageProps) {
   if (!product) notFound();
 
   const copy = dictionary(LOCALE);
-  const [definitions, reviews, threshold] = await Promise.all([
+  const [definitions, reviews, threshold, alsoBought, similar] = await Promise.all([
     attributeDefinitions(LOCALE),
     approvedReviewsFor(product.id),
-    lowStockThreshold()
+    lowStockThreshold(),
+    boughtTogether(product.id, LOCALE),
+    similarProducts(product.id, LOCALE)
   ]);
+  const cardLabels = {
+    inStock: copy.catalog.inStock,
+    outOfStock: copy.catalog.outOfStock,
+    favorite: copy.saved.addToFavorites,
+    compare: copy.saved.addToCompare
+  };
   /** The "from" price a structured-data offer quotes; the shopper picks in the buy box. */
   const cheapest = product.variants.reduce<(typeof product.variants)[number] | undefined>(
     (best, variant) =>
@@ -274,6 +284,31 @@ export default async function ProductPage({ params }: PageProps) {
           </div>
         </section>
       ) : null}
+
+      {alsoBought.length > 0 ? (
+        <Recommendations
+          heading={copy.product.boughtTogether}
+          products={alsoBought}
+          locale={LOCALE}
+          labels={cardLabels}
+        />
+      ) : null}
+
+      {similar.length > 0 ? (
+        <Recommendations
+          heading={copy.product.similar}
+          products={similar}
+          locale={LOCALE}
+          labels={cardLabels}
+        />
+      ) : null}
+
+      <RecentlyViewed
+        currentProductId={product.id}
+        heading={copy.product.recentlyViewed}
+        locale={LOCALE}
+        labels={cardLabels}
+      />
     </article>
   );
 }
