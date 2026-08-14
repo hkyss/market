@@ -12,7 +12,7 @@ import {
   redisSubscriber,
   type IntegrationEvent
 } from "@/modules/shared";
-import { appendMessage, markRead } from "@/modules/support";
+import { appendMessage, conversationIdsFor, markRead } from "@/modules/support";
 import {
   MAX_CHANNELS_PER_CONNECTION,
   parseClientMessage,
@@ -36,7 +36,12 @@ const HEARTBEAT_MS = 30_000;
 
 interface Connection {
   readonly socket: WebSocket;
-  readonly viewer: Viewer;
+  /**
+   * Resolved once when the connection is accepted, and re-read only when a
+   * conversation is refused — a shopper who opens the chat mid-connection has
+   * one the gateway has not heard of yet.
+   */
+  viewer: Viewer;
   /**
    * Concrete channel to the name the client used for it. They differ only for
    * the cart alias, whose token the browser is deliberately not told.
@@ -98,7 +103,19 @@ async function handleClientMessage(connection: Connection, raw: string): Promise
       return;
 
     case "subscribe": {
-      const { granted, denied } = grantable(connection.viewer, message.channels);
+      let { granted, denied } = grantable(connection.viewer, message.channels);
+
+      if (denied.some((channel) => channel.startsWith("conversation:"))) {
+        connection.viewer = {
+          ...connection.viewer,
+          conversationIds: await conversationIdsFor({
+            ...(connection.viewer.customerId ? { customerId: connection.viewer.customerId } : {}),
+            ...(connection.viewer.cartToken ? { cartToken: connection.viewer.cartToken } : {})
+          })
+        };
+        ({ granted, denied } = grantable(connection.viewer, message.channels));
+      }
+
       for (const grant of granted) {
         if (connection.channels.size >= MAX_CHANNELS_PER_CONNECTION) break;
         connection.channels.set(grant.concrete, grant.requested);

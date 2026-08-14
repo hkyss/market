@@ -9,6 +9,7 @@ import {
   HelpCircle,
   LayoutDashboard,
   MessageSquare,
+  MessagesSquare,
   Newspaper,
   Percent,
   SlidersHorizontal,
@@ -64,6 +65,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       title: "People",
       links: [
         { href: "/admin/customers", label: copy.admin.customers, icon: Users },
+        { href: "/admin/conversations", label: copy.admin.conversations, icon: MessagesSquare },
         { href: "/admin/reviews", label: copy.admin.reviews, icon: Star },
         { href: "/admin/submissions", label: copy.admin.submissions, icon: MessageSquare }
       ]

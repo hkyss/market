@@ -168,7 +168,23 @@ export const en = {
       project: "Project — needs work"
     }
   },
+  support: {
+    open: "Chat with us",
+    title: "Support",
+    online: "We are online",
+    offline: "Away — we reply by email",
+    placeholder: "Write a message",
+    send: "Send",
+    close: "Close chat",
+    staffTyping: "Support is typing…",
+    shopperTyping: "The shopper is typing…",
+    empty: "Ask us anything about an instrument, an order or a delivery.",
+    noConversations: "No conversations yet",
+    pickConversation: "Pick a conversation",
+    guest: "Guest"
+  },
   admin: {
+    conversations: "Conversations",
     newOrder: "New order",
     newEnquiry: "New enquiry",
     newReview: "Review awaiting moderation",

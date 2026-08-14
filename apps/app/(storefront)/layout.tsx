@@ -8,6 +8,7 @@ import { CartSync } from "@/modules/cart/ui";
 import { listFooterPages } from "@/modules/content";
 import { SavedCountLink, SavedProvider } from "@/modules/saved/ui";
 import { RealtimeProvider } from "@/modules/realtime/ui";
+import { ChatWidget } from "@/modules/support/ui";
 import { dictionary } from "@/i18n";
 
 const LOCALE = "en";
@@ -23,6 +24,19 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
   return (
     <RealtimeProvider>
       <CartSync />
+      <ChatWidget
+        labels={{
+          open: copy.support.open,
+          title: copy.support.title,
+          online: copy.support.online,
+          offline: copy.support.offline,
+          placeholder: copy.support.placeholder,
+          send: copy.support.send,
+          close: copy.support.close,
+          typing: copy.support.staffTyping,
+          empty: copy.support.empty
+        }}
+      />
       <SavedProvider>
         <div className="flex min-h-dvh flex-col">
           <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--surface)]/85 backdrop-blur-md">
