@@ -23,6 +23,27 @@ export function categorySubtree(categoryId: string): SQL {
   `;
 }
 
+/**
+ * A filter value always arrives as text — it came from a query string or from a
+ * stored landing-page filter. The attribute it is compared against may be a
+ * string, a boolean or a number, and JSONB containment does not convert: the
+ * document `{"balanced": true}` is not contained by `{"balanced": ["true"]}`
+ * nor by `{"balanced": "true"}`.
+ */
+function containmentForms(key: string, value: string): SQL[] {
+  const typed: unknown[] = [value];
+  if (value === "true") typed.push(true);
+  else if (value === "false") typed.push(false);
+  else if (value.trim() !== "" && Number.isFinite(Number(value))) typed.push(Number(value));
+
+  return typed.flatMap((candidate) => [
+    // A multi-valued attribute holds an array...
+    sql`p.attributes @> ${JSON.stringify({ [key]: [candidate] })}::jsonb`,
+    // ...and a single-valued one holds the value itself.
+    sql`p.attributes @> ${JSON.stringify({ [key]: candidate })}::jsonb`
+  ]);
+}
+
 export function attributePredicate(key: string, selection: AttributeSelection): SQL | undefined {
   if (selection.kind === "values") {
     if (selection.values.length === 0) return undefined;
@@ -32,9 +53,7 @@ export function attributePredicate(key: string, selection: AttributeSelection): 
      * returns the same rows, but its left side is an expression the index does
      * not cover, so it scans the table instead.
      */
-    const matches = selection.values.map(
-      (value) => sql`p.attributes @> ${JSON.stringify({ [key]: [value] })}::jsonb`
-    );
+    const matches = selection.values.flatMap((value) => containmentForms(key, value));
     return sql`(${sql.join(matches, sql` OR `)})`;
   }
 

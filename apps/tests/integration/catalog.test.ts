@@ -297,3 +297,43 @@ describe("category navigation", () => {
     expect(roots.find((node) => node.slug === "guitars")?.childCount).toBe(3);
   });
 });
+
+describe("scalar attribute filters", () => {
+  /*
+   * A filter value always arrives as text, but the attribute it is compared
+   * against may be a boolean or a number, and JSONB containment does not
+   * convert. This used to match nothing at all for those, silently: the
+   * `balanced-xlr-cables` landing page showed an empty catalogue.
+   */
+  it("matches a boolean attribute stored as a boolean", async () => {
+    const result = await listProducts(
+      { ...EMPTY_SELECTION, attributes: { balanced: { kind: "values", values: ["true"] } } },
+      LOCALE,
+      request
+    );
+
+    expect(result.items.map((item) => item.slug)).toContain("microphone-cable-xlr");
+    expect(result.items.map((item) => item.slug)).not.toContain("braided-instrument-cable");
+  });
+
+  it("still matches a multi-valued attribute stored as an array", async () => {
+    const result = await listProducts(
+      { ...EMPTY_SELECTION, attributes: { connector: { kind: "values", values: ["xlr"] } } },
+      LOCALE,
+      request
+    );
+
+    expect(result.items.map((item) => item.slug)).toContain("microphone-cable-xlr");
+  });
+
+  it("does not confuse the string 'false' with the boolean", async () => {
+    const result = await listProducts(
+      { ...EMPTY_SELECTION, attributes: { balanced: { kind: "values", values: ["false"] } } },
+      LOCALE,
+      request
+    );
+
+    expect(result.items.map((item) => item.slug)).toContain("braided-instrument-cable");
+    expect(result.items.map((item) => item.slug)).not.toContain("microphone-cable-xlr");
+  });
+});
