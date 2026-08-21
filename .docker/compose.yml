@@ -140,7 +140,7 @@ services:
       - ../:/workspace
 
   postgres:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     # Parallel workers exchange rows through /dev/shm, and Docker's 64M default
     # is not enough once a catalog query scans a real number of products: the
     # query fails with "could not resize shared memory segment".
