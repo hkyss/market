@@ -115,7 +115,7 @@ services:
   # supported image instead of bloating the Node dev image.
   e2e:
     profiles: ["e2e"]
-    image: mcr.microsoft.com/playwright:v1.62.1-noble
+    image: mcr.microsoft.com/playwright:v1.64.0-noble
     env_file: *app-env-file
     working_dir: /workspace/apps
     environment:
